@@ -944,8 +944,17 @@
                         </div>
                         <textarea id="setting-firebase-config" rows="4" placeholder='Dán đoạn const firebaseConfig = { apiKey: "...", projectId: "...", ... }; vào đây' class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-mono text-stone-800 outline-none focus:border-leaf-700"></textarea>
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] text-stone-600">💡 Sau khi lưu trên máy 1, hãy copy cấu hình này dán sang máy 2 để 2 máy thông nhau.</span>
+                            <button type="button" onclick="testAndConnectCloudNow()" class="px-3 py-1.5 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Kết nối & Kiểm tra ngay</span>
+                            </button>
                             <button type="button" onclick="disconnectCloudSync()" class="text-xs font-bold text-gac-600 hover:underline">Ngắt kết nối Cloud</button>
+                        </div>
+                        <div class="bg-white/90 p-2.5 rounded-xl border border-leaf-200/80 text-[11px] text-stone-600 space-y-1">
+                            <div class="font-bold text-leaf-900">📋 Cách bật đồng bộ nhanh trên Firebase Console (chỉ làm 1 lần):</div>
+                            <div>1. Vào <strong>Build → Firestore Database → Create database</strong> (chọn <strong>Start in test mode</strong>).</div>
+                            <div>2. Dán toàn bộ đoạn <code class="bg-stone-100 px-1 rounded">const firebaseConfig = { ... };</code> vào ô trên rồi bấm <strong>Kết nối & Kiểm tra ngay</strong>.</div>
+                            <div>3. Copy chính đoạn mã này dán sang điện thoại / máy tính khác là dữ liệu tự thông nhau.</div>
                         </div>
                     </div>
 
@@ -1390,6 +1399,8 @@
             if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
                 text = text.slice(firstBrace, lastBrace + 1);
             }
+            // Loại bỏ comment // nếu người dùng copy cả ghi chú trong object
+            text = text.replace(/(^|\s)\/\/.*$/gm, '');
             const jsonLike = text
                 .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
                 .replace(/'/g, '"')
@@ -1401,12 +1412,36 @@
             return parsed;
         }
 
+        function formatFirebaseErrorMessage(err) {
+            const code = err?.code || '';
+            if (code === 'permission-denied') {
+                return 'Firestore chưa mở quyền ghi (vào Firestore -> Rules sửa thành allow read, write: if true;)';
+            }
+            if (code === 'not-found' || code === 'failed-precondition') {
+                return 'Chưa bật Firestore Database trên Firebase Console';
+            }
+            if (code === 'auth/invalid-api-key') {
+                return 'Sai mã apiKey trong firebaseConfig';
+            }
+            if (code === 'unavailable') {
+                return 'Không kết nối được máy chủ (kiểm tra mạng hoặc projectId)';
+            }
+            return err?.message || code || 'Kiểm tra lại Config / Rules';
+        }
+
         function updateCloudStatusUI(state, detailText = '') {
             const dot = document.getElementById('cloud-sync-dot');
             const text = document.getElementById('cloud-sync-text');
             const settingsBadge = document.getElementById('settings-cloud-status');
 
-            if (state === 'connected') {
+            if (state === 'connecting') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                if (text) text.textContent = 'Đang kết nối...';
+                if (settingsBadge) {
+                    settingsBadge.textContent = '⏳ Đang kiểm tra kết nối...';
+                    settingsBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800';
+                }
+            } else if (state === 'connected') {
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
                 if (text) text.textContent = 'Đã đồng bộ Cloud';
                 if (settingsBadge) {
@@ -1433,8 +1468,9 @@
         async function initCloudSync(configObj) {
             if (!configObj) {
                 updateCloudStatusUI('local');
-                return;
+                return false;
             }
+            updateCloudStatusUI('connecting');
             try {
                 if (firebaseUnsubscribe) {
                     firebaseUnsubscribe();
@@ -1445,61 +1481,83 @@
                 }
 
                 const fbApp = initializeApp(configObj);
-                const auth = getAuth(fbApp);
                 const db = getFirestore(fbApp);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
+                // Thử đăng nhập ẩn danh nếu dự án có bật Firebase Auth; nếu chưa bật Auth (auth/configuration-not-found) vẫn tiếp tục kết nối Firestore bình thường
+                try {
+                    const auth = getAuth(fbApp);
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (authErr) {
+                    console.warn('Bỏ qua Firebase Auth (sử dụng Firestore trực tiếp):', authErr?.code || authErr);
                 }
 
                 firebaseDb = db;
                 const appId = typeof __app_id !== 'undefined' ? __app_id : 'banh-day-gam-thao';
                 const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'store_state', 'main');
 
-                firebaseUnsubscribe = onSnapshot(
-                    stateDocRef,
-                    (snapshot) => {
-                        updateCloudStatusUI('connected');
-                        if (!snapshot.exists()) {
-                            pushStateToCloud();
-                            return;
+                return await new Promise((resolve) => {
+                    let initialHandled = false;
+                    firebaseUnsubscribe = onSnapshot(
+                        stateDocRef,
+                        async (snapshot) => {
+                            if (!snapshot.exists()) {
+                                const pushed = await pushStateToCloud();
+                                if (pushed) updateCloudStatusUI('connected');
+                                if (!initialHandled) {
+                                    initialHandled = true;
+                                    resolve(pushed);
+                                }
+                                return;
+                            }
+                            updateCloudStatusUI('connected');
+                            const remoteData = snapshot.data();
+                            if (remoteData && Array.isArray(remoteData.products)) {
+                                isApplyingRemoteSnapshot = true;
+                                appState = {
+                                    products: remoteData.products,
+                                    clients: Array.isArray(remoteData.clients) ? remoteData.clients : [],
+                                    orders: Array.isArray(remoteData.orders) ? remoteData.orders : [],
+                                    transactions: Array.isArray(remoteData.transactions) ? remoteData.transactions : [],
+                                    inventory: Array.isArray(remoteData.inventory) ? remoteData.inventory : [],
+                                    financeSettings: remoteData.financeSettings || { initialBalance: 0 },
+                                    bank: remoteData.bank || appState.bank
+                                };
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                                refreshAllOrderDashboard();
+                                if (currentMainView === 'wholesale') renderWholesaleView();
+                                if (currentMainView === 'finance') renderFinanceView();
+                                if (currentMainView === 'inventory') renderInventoryView();
+                                isApplyingRemoteSnapshot = false;
+                            }
+                            if (!initialHandled) {
+                                initialHandled = true;
+                                resolve(true);
+                            }
+                        },
+                        (err) => {
+                            console.error('Firestore sync error:', err);
+                            updateCloudStatusUI('error', formatFirebaseErrorMessage(err));
+                            if (!initialHandled) {
+                                initialHandled = true;
+                                resolve(false);
+                            }
                         }
-                        const remoteData = snapshot.data();
-                        if (remoteData && Array.isArray(remoteData.products)) {
-                            isApplyingRemoteSnapshot = true;
-                            appState = {
-                                products: remoteData.products,
-                                clients: Array.isArray(remoteData.clients) ? remoteData.clients : [],
-                                orders: Array.isArray(remoteData.orders) ? remoteData.orders : [],
-                                transactions: Array.isArray(remoteData.transactions) ? remoteData.transactions : [],
-                                inventory: Array.isArray(remoteData.inventory) ? remoteData.inventory : [],
-                                financeSettings: remoteData.financeSettings || { initialBalance: 0 },
-                                bank: remoteData.bank || appState.bank
-                            };
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                            refreshAllOrderDashboard();
-                            if (currentMainView === 'wholesale') renderWholesaleView();
-                            if (currentMainView === 'finance') renderFinanceView();
-                            if (currentMainView === 'inventory') renderInventoryView();
-                            isApplyingRemoteSnapshot = false;
-                        }
-                    },
-                    (err) => {
-                        console.error('Firestore sync error:', err);
-                        updateCloudStatusUI('error', err.code || 'Không có quyền truy cập');
-                    }
-                );
+                    );
+                });
             } catch (err) {
                 console.error('Firebase init error:', err);
                 firebaseDb = null;
-                updateCloudStatusUI('error', err.message || 'Cấu hình không hợp lệ');
+                updateCloudStatusUI('error', formatFirebaseErrorMessage(err));
+                return false;
             }
         }
 
         async function pushStateToCloud() {
-            if (!firebaseDb) return;
+            if (!firebaseDb) return false;
             try {
                 const appId = typeof __app_id !== 'undefined' ? __app_id : 'banh-day-gam-thao';
                 const stateDocRef = doc(firebaseDb, 'artifacts', appId, 'public', 'data', 'store_state', 'main');
@@ -1507,9 +1565,34 @@
                     ...appState,
                     updatedAt: new Date().toISOString()
                 });
+                return true;
             } catch (err) {
                 console.error('Push to cloud failed:', err);
-                updateCloudStatusUI('error', 'Không ghi được dữ liệu');
+                updateCloudStatusUI('error', formatFirebaseErrorMessage(err));
+                return false;
+            }
+        }
+
+        async function testAndConnectCloudNow() {
+            const rawCloudCfg = document.getElementById('setting-firebase-config').value.trim();
+            if (!rawCloudCfg) {
+                showToast('Vui lòng dán mã firebaseConfig vào ô trước!', 'error');
+                return;
+            }
+            let parsedCloudCfg = null;
+            try {
+                parsedCloudCfg = parseFirebaseConfigInput(rawCloudCfg);
+                localStorage.setItem(CLOUD_CONFIG_KEY, rawCloudCfg);
+            } catch (err) {
+                updateCloudStatusUI('error', 'Mã firebaseConfig không đúng định dạng');
+                showToast('Mã Firebase Config chưa đúng định dạng!', 'error');
+                return;
+            }
+            const ok = await initCloudSync(parsedCloudCfg);
+            if (ok) {
+                showToast('Kết nối đồng bộ Cloud thành công!');
+            } else {
+                showToast('Chưa kết nối được, hãy xem thông báo đỏ ở khung cài đặt!', 'error');
             }
         }
 
@@ -3787,6 +3870,7 @@
             addNewProductRow,
             removeSettingsProduct,
             saveSettings,
+            testAndConnectCloudNow,
             disconnectCloudSync,
             exportBackupJSON,
             importBackupJSON,

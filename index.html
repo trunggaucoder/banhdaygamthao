@@ -853,11 +853,12 @@
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
                     <h4 class="font-bold text-stone-900 text-sm">1. Danh mục Bánh & Bảng Giá (Lẻ / Sỉ)</h4>
-                    <button type="button" onclick="addNewProductRow()" class="px-2.5 py-1 rounded-xl bg-leaf-100 text-leaf-900 text-xs font-bold hover:bg-leaf-200">+ Thêm loại bánh</button>
+                    <button type="button" onclick="addNewProductRow()" class="px-3 py-1.5 rounded-xl bg-leaf-100 text-leaf-900 text-xs font-extrabold hover:bg-leaf-200 transition">+ Thêm loại bánh</button>
                 </div>
                 <div class="grid grid-cols-12 gap-1.5 px-2 text-[11px] font-bold text-stone-500">
-                    <span class="col-span-5">Tên loại bánh</span>
-                    <span class="col-span-3">Giá lẻ (đ)</span>
+                    <span class="col-span-4">Tên loại bánh</span>
+                    <span class="col-span-2">Đơn vị</span>
+                    <span class="col-span-2">Giá lẻ (đ)</span>
                     <span class="col-span-3">Giá sỉ (đ)</span>
                     <span class="col-span-1 text-center">Xóa</span>
                 </div>
@@ -919,115 +920,115 @@
                     <div id="cloud-panel-github" class="space-y-2.5">
                         <label class="block text-xs font-bold text-leaf-900">Mã GitHub Token (quyền gist):</label>
                         <input type="password" id="setting-github-token" placeholder="Dán mã ghp_... hoặc github_pat_... vào đây" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-mono text-stone-800 outline-none focus:border-leaf-700">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <button type="button" onclick="connectGithubSyncNow()" class="px-3.5 py-1.5 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                                <span>Kết nối GitHub ngay</span>
-                            </button>
-                            <a href="https://github.com/settings/tokens/new?scopes=gist&description=BanhDayGamThao" target="_blank" rel="noopener" class="text-xs font-bold text-leaf-800 underline hover:text-leaf-950">
-                                👉 Bấm vào đây để lấy mã Token trong 10 giây
-                            </a>
-                        </div>
-                        <div class="bg-white/90 p-2.5 rounded-xl border border-leaf-200/80 text-[11px] text-stone-600 space-y-1">
-                            <div class="font-bold text-leaf-900">📋 Hướng dẫn 2 bước (dùng luôn tài khoản GitHub của bạn):</div>
-                            <div>1. Bấm link <strong>"Lấy mã Token trong 10 giây"</strong> ở trên → kéo xuống dưới cùng bấm nút xanh <strong>Generate token</strong> → bấm biểu tượng Copy mã <code class="bg-stone-100 px-1 rounded">ghp_...</code>.</div>
-                            <div>2. Dán mã đó vào ô trên và bấm <strong>Kết nối GitHub ngay</strong>. Dữ liệu sẽ tự lưu vào Gist bí mật trên GitHub của bạn!</div>
-                        </div>
-                    </div>
+        function updateSettingsProductField(idx, field, value) {
+            if (!tempSettingsProducts[idx]) return;
+            if (field === 'retailPrice' || field === 'wholesalePrice') {
+                tempSettingsProducts[idx][field] = Math.max(0, Number(value || 0));
+            } else {
+                tempSettingsProducts[idx][field] = String(value || '');
+            }
+        }
 
-                    <!-- PANEL CÁCH 2: FIREBASE -->
-                    <div id="cloud-panel-firebase" class="hidden space-y-2.5">
-                        <label class="block text-xs font-bold text-leaf-900">Mã cấu hình Firebase (firebaseConfig):</label>
-                        <textarea id="setting-firebase-config" rows="4" placeholder='Dán đoạn const firebaseConfig = { apiKey: "...", projectId: "...", ... }; vào đây' class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-mono text-stone-800 outline-none focus:border-leaf-700"></textarea>
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <button type="button" onclick="testAndConnectCloudNow()" class="px-3.5 py-1.5 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                                <span>Kết nối Firebase ngay</span>
-                            </button>
-                        </div>
-                        <div class="bg-white/90 p-2.5 rounded-xl border border-leaf-200/80 text-[11px] text-stone-600 space-y-1">
-                            <div class="font-bold text-leaf-900">📋 Lưu ý khi dùng Firebase:</div>
-                            <div>• Bỏ tích ô <em>"Also set up Firebase Hosting"</em> khi đăng ký app web.</div>
-                            <div>• Vào <strong>Firestore Database → Create database</strong> (chọn <strong>Start in test mode</strong>).</div>
-                        </div>
-                    </div>
-
-                    <!-- THANH CÔNG CỤ SAU KHI KẾT NỐI -->
-                    <div class="pt-2 border-t border-leaf-200 flex flex-wrap items-center justify-between gap-2">
-                        <button type="button" id="btn-copy-magic-link" onclick="copyMobileMagicSyncLink()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-                            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-                            <span>Copy Link cài nhanh cho Điện thoại</span>
-                        </button>
-                        <button type="button" onclick="disconnectCloudSync()" class="text-xs font-bold text-gac-600 hover:underline ml-auto">Ngắt kết nối Cloud</button>
-                    </div>
-                </div>
-
-                <!-- Sao lưu thủ công JSON -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-                    <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold flex items-center gap-1.5">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Tải file sao lưu (.json)</span>
+        function renderSettingsProductsList(focusLastRow = false) {
+            const list = document.getElementById('settings-products-list');
+            list.innerHTML = tempSettingsProducts.map((p, idx) => `
+                <div data-product-row="${idx}" class="grid grid-cols-12 gap-1.5 items-center bg-stone-50 p-2 rounded-xl border border-stone-200">
+                    <input type="text" data-field="name" value="${escapeHTML(p.name)}" placeholder="Tên loại bánh..." oninput="updateSettingsProductField(${idx}, 'name', this.value)" class="col-span-4 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
+                    <input type="text" data-field="unit" value="${escapeHTML(p.unit || 'chiếc')}" placeholder="chiếc" oninput="updateSettingsProductField(${idx}, 'unit', this.value)" class="col-span-2 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-center outline-none focus:border-leaf-700">
+                    <input type="number" data-field="retailPrice" value="${p.retailPrice}" min="0" step="500" oninput="updateSettingsProductField(${idx}, 'retailPrice', this.value)" class="col-span-2 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
+                    <input type="number" data-field="wholesalePrice" value="${p.wholesalePrice}" min="0" step="500" oninput="updateSettingsProductField(${idx}, 'wholesalePrice', this.value)" class="col-span-3 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
+                    <button type="button" onclick="removeProductRow(${idx})" title="Xóa loại bánh này" class="col-span-1 flex justify-center text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
-                    <label class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                        <i data-lucide="upload" class="w-4 h-4"></i>
-                        <span>Khôi phục từ file (.json)</span>
-                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-                    </label>
                 </div>
-            </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
 
-            <div class="flex justify-end gap-2 pt-3 border-t border-stone-200">
-                <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">Đóng</button>
-                <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-extrabold">Lưu Cài Đặt</button>
-            </div>
-        </div>
-    </div>
+            if (focusLastRow) {
+                const rows = list.querySelectorAll('[data-product-row]');
+                const lastRow = rows[rows.length - 1];
+                const nameInput = lastRow ? lastRow.querySelector('input[data-field="name"]') : null;
+                if (nameInput) {
+                    nameInput.focus();
+                    nameInput.select();
+                }
+            }
+        }
 
-    <!-- ======================================================================= -->
-    <!-- MODAL XÁC NHẬN XÓA (THAY THẾ CONFIRM)                                   -->
-    <!-- ======================================================================= -->
-    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-stone-200 space-y-4">
-            <h3 id="confirm-modal-title" class="text-base font-extrabold text-stone-900">Xác nhận thao tác</h3>
-            <p id="confirm-modal-message" class="text-xs text-stone-600 leading-relaxed"></p>
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-stone-100 text-xs font-bold text-stone-700">Hủy</button>
-                <button type="button" id="confirm-modal-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Xác nhận</button>
-            </div>
-        </div>
-    </div>
+        function addNewProductRow() {
+            tempSettingsProducts.push({
+                id: generateId('prod'),
+                name: 'Loại bánh mới',
+                retailPrice: 12000,
+                wholesalePrice: 9500,
+                unit: 'chiếc'
+            });
+            renderSettingsProductsList(true);
+        }
 
-    <script type="module">
-        import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-        import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-        import { getFirestore, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+        function removeProductRow(idx) {
+            if (tempSettingsProducts.length <= 1) {
+                showToast('Phải giữ lại ít nhất 1 loại bánh!', 'error');
+                return;
+            }
+            tempSettingsProducts.splice(idx, 1);
+            renderSettingsProductsList(false);
+        }
 
-        // =========================================================================
-        // 1. KHỞI TẠO TRẠNG THÁI & DỮ LIỆU MẶC ĐỊNH
-        // =========================================================================
-        const STORAGE_KEY = 'banh_day_gam_thao_v1';
-        const CLOUD_CONFIG_KEY = 'banh_day_gam_thao_firebase_cfg_v1';
-        const GITHUB_TOKEN_KEY = 'banh_day_gam_thao_gh_token_v1';
-        const SYNC_MODE_KEY = 'banh_day_gam_thao_sync_mode_v1';
-        const GIST_FILENAME = 'banh-day-gam-thao-db.json';
+        async function saveSettings() {
+            // Đồng bộ lại trực tiếp từ các ô nhập trên giao diện để đảm bảo không sót ký tự nào
+            const rowEls = document.querySelectorAll('#settings-products-list [data-product-row]');
+            rowEls.forEach((rowEl, idx) => {
+                if (!tempSettingsProducts[idx]) return;
+                const nameVal = rowEl.querySelector('[data-field="name"]')?.value ?? tempSettingsProducts[idx].name;
+                const unitVal = rowEl.querySelector('[data-field="unit"]')?.value ?? tempSettingsProducts[idx].unit;
+                const retailVal = rowEl.querySelector('[data-field="retailPrice"]')?.value ?? tempSettingsProducts[idx].retailPrice;
+                const wholesaleVal = rowEl.querySelector('[data-field="wholesalePrice"]')?.value ?? tempSettingsProducts[idx].wholesalePrice;
+                tempSettingsProducts[idx].name = String(nameVal).trim();
+                tempSettingsProducts[idx].unit = String(unitVal).trim() || 'chiếc';
+                tempSettingsProducts[idx].retailPrice = Math.max(0, Number(retailVal || 0));
+                tempSettingsProducts[idx].wholesalePrice = Math.max(0, Number(wholesaleVal || 0));
+            });
 
-        let activeSyncProvider = null; // 'github' | 'firebase' | null
-        let firebaseDb = null;
-        let firebaseUnsubscribe = null;
-        let githubGistId = null;
-        let githubPollTimer = null;
-        let githubPushTimer = null;
-        let lastGithubEtag = null;
-        let lastSyncedTimestamp = '';
-        let isApplyingRemoteSnapshot = false;
+            const validProducts = tempSettingsProducts.filter(p => p.name.trim().length > 0);
+            if (validProducts.length === 0) {
+                showToast('Vui lòng nhập tên cho ít nhất 1 loại bánh!', 'error');
+                return;
+            }
 
-        function getLocalDateString(offsetDays = 0) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+            appState.products = validProducts;
+            appState.products.forEach(p => getProductRecipeRatio(p.id));
+            appState.bank = {
+                bankId: document.getElementById('setting-bank-id').value,
+                accountNo: document.getElementById('setting-bank-account').value.trim(),
+                accountName: document.getElementById('setting-bank-owner').value.trim().toUpperCase()
+            };
+
+            const ghToken = document.getElementById('setting-github-token').value.trim();
+            const fbRaw = document.getElementById('setting-firebase-config').value.trim();
+            const isFbVisible = !document.getElementById('cloud-panel-firebase').classList.contains('hidden');
+
+            // Chỉ kết nối mới nếu cấu hình Cloud thay đổi hoặc chưa kết nối (tránh kéo dữ liệu cũ đè lên bánh vừa sửa)
+            if (isFbVisible && fbRaw) {
+                const parsedNewCfg = parseFirebaseConfigInput(fbRaw);
+                const savedCfgStr = localStorage.getItem(CLOUD_CONFIG_KEY) || '';
+                const isSameFb = activeSyncProvider === 'firebase' && parsedNewCfg && JSON.stringify(parsedNewCfg) === savedCfgStr;
+                if (!isSameFb) {
+                    await initFirebaseCloudSync(fbRaw, true);
+                }
+            } else if (!isFbVisible && ghToken) {
+                const savedGhToken = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
+                const isSameGh = activeSyncProvider === 'github' && ghToken === savedGhToken;
+                if (!isSameGh) {
+                    await initGithubCloudSync(ghToken, true);
+                }
+            }
+
+            saveAppState();
+            closeSettingsModal();
+            refreshAllOrderDashboard();
+            if (currentMainView === 'calculator') renderCalculatorView();
+            showToast('Đã lưu danh mục bánh & cài đặt!');
         }
 
         function getCurrentMonthString() {
@@ -3395,6 +3396,7 @@
             copySoakingReportText,
             openSettingsModal,
             closeSettingsModal,
+            updateSettingsProductField,
             addNewProductRow,
             removeProductRow,
             saveSettings,

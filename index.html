@@ -3693,6 +3693,673 @@
         // =========================================================================
         // 13. GẮN HÀM RA WINDOW & KHỞI CHẠY ỨNG DỤNG
         // =========================================================================
+       (() => {
+    const normalizeName = value =>
+        String(value || '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .toLocaleLowerCase('vi-VN');
+
+    const normalizePhone = value =>
+        String(value || '')
+            .replace(/\D/g, '')
+            .replace(/^84(?=\d{9}$)/, '0');
+
+    const isWholesale = order =>
+        order.customerType === 'wholesale';
+
+    const debtOrders = clientId =>
+        appState.orders.filter(order =>
+            isWholesale(order) &&
+            order.clientId === clientId &&
+            order.paymentStatus !== 'paid' &&
+            Number(order.totalAmount) > 0
+        );
+
+    const debtTotal = orders =>
+        orders.reduce(
+            (sum, order) => sum + Number(order.totalAmount || 0),
+            0
+        );
+
+    // Tìm khách đã có hoặc tạo khách sỉ mới.
+    function ensureClient(order) {
+        let client = order.clientId
+            ? appState.clients.find(c => c.id === order.clientId)
+            : null;
+
+        const name = String(order.customerName || '').trim();
+        const phone = normalizePhone(order.customerPhone);
+
+        if (!client && name) {
+            const byPhone = phone
+                ? appState.clients.filter(c =>
+                    normalizePhone(c.phone) === phone
+                )
+                : [];
+
+            if (byPhone.length === 1) {
+                client = byPhone[0];
+            }
+
+            if (!client) {
+                const byName = appState.clients.filter(c =>
+                    normalizeName(c.name) === normalizeName(name) &&
+                    (
+                        !phone ||
+                        !normalizePhone(c.phone) ||
+                        normalizePhone(c.phone) === phone
+                    )
+                );
+
+                if (byName.length === 1) {
+                    client = byName[0];
+                }
+            }
+
+            if (!client) {
+                client = {
+                    id: generateId('cli'),
+                    name,
+                    phone: order.customerPhone || '',
+                    address: order.address || '',
+                    note: ''
+                };
+
+                appState.clients.push(client);
+            }
+        }
+
+        if (!client) return null;
+
+        if (!client.phone && order.customerPhone) {
+            client.phone = order.customerPhone;
+        }
+
+        if (!client.address && order.address) {
+            client.address = order.address;
+        }
+
+        order.clientId = client.id;
+        return client;
+    }
+
+    // Nối các đơn sỉ cũ chưa có clientId với danh bạ khách.
+    let pendingRepair = false;
+
+    function repairOldOrders() {
+        let changed = false;
+
+        appState.orders.forEach(order => {
+            if (
+                isWholesale(order) &&
+                !order.clientId &&
+                ensureClient(order)
+            ) {
+                changed = true;
+            }
+        });
+
+        return changed;
+    }
+
+    function saveRepairs() {
+        const repaired = repairOldOrders();
+        pendingRepair = pendingRepair || repaired;
+
+        if (pendingRepair && !isApplyingRemoteSnapshot) {
+            saveAppState();
+            pendingRepair = false;
+        }
+    }
+
+    // Bổ sung lưu khách sỉ vào luồng lưu đơn hiện tại.
+    const originalSaveOrderForm = saveOrderForm;
+
+    saveOrderForm = function (event) {
+        event.preventDefault();
+
+        const type = document.getElementById(
+            'order-customer-type'
+        ).value;
+
+        const name = document.getElementById(
+            'order-customer-name'
+        ).value.trim();
+
+        const hasItems = appState.products.some(product =>
+            Number(
+                document.getElementById(
+                    `order-qty-${product.id}`
+                )?.value || 0
+            ) > 0
+        );
+
+        if (!name) {
+            showToast('Vui lòng nhập tên khách hàng!', 'error');
+            return;
+        }
+
+        if (!hasItems) {
+            showToast(
+                'Vui lòng chọn số lượng ít nhất 1 loại bánh!',
+                'error'
+            );
+            return;
+        }
+
+        const select = document.getElementById('order-client-id');
+        const previousClientId = select.value;
+        const before = JSON.parse(JSON.stringify(appState));
+
+        try {
+            if (type === 'wholesale') {
+                const client = ensureClient({
+                    clientId: select.value,
+                    customerName: name,
+                    customerPhone: document.getElementById(
+                        'order-customer-phone'
+                    ).value.trim(),
+                    address: document.getElementById(
+                        'order-address'
+                    ).value.trim()
+                });
+
+                if (!client) {
+                    throw new Error('Không thể tạo khách sỉ.');
+                }
+
+                const optionExists = Array.from(select.options)
+                    .some(option => option.value === client.id);
+
+                if (!optionExists) {
+                    select.add(new Option(client.name, client.id));
+                }
+
+                select.value = client.id;
+            }
+
+            // Hàm cũ lưu cả khách vừa tạo và đơn hàng.
+            originalSaveOrderForm(event);
+        } catch (error) {
+            appState = before;
+            select.value = previousClientId;
+
+            showToast(
+                `Chưa lưu được đơn: ${error.message}`,
+                'error'
+            );
+            return;
+        }
+
+        renderWholesaleView();
+
+        if (currentMainView === 'finance') {
+            renderFinanceView();
+        }
+    };
+
+    const originalOpenOrderModal = openOrderModal;
+
+    openOrderModal = function (...args) {
+        originalOpenOrderModal(...args);
+
+        const select = document.getElementById('order-client-id');
+
+        if (select.options[0]) {
+            select.options[0].textContent =
+                '-- Khách mới: nhập tên bên dưới --';
+        }
+    };
+
+    // Hiển thị công nợ theo mã khách, tránh cộng nhầm khách trùng tên.
+    renderWholesaleView = function () {
+        const grid = document.getElementById(
+            'wholesale-clients-grid'
+        );
+
+        if (!grid) return;
+
+        saveRepairs();
+
+        const month =
+            document.getElementById(
+                'wholesale-month-picker'
+            )?.value || getCurrentMonthString();
+
+        const allOrders = appState.orders.filter(isWholesale);
+
+        const monthOrders = allOrders.filter(order =>
+            String(order.deliveryDate || '').startsWith(month)
+        );
+
+        const allUnpaid = allOrders.filter(order =>
+            order.paymentStatus !== 'paid'
+        );
+
+        document.getElementById('ws-total-clients').textContent =
+            appState.clients.length;
+
+        document.getElementById('nav-wholesale-count').textContent =
+            appState.clients.length;
+
+        document.getElementById('ws-month-revenue').textContent =
+            formatVND(debtTotal(monthOrders));
+
+        document.getElementById('ws-total-debt').textContent =
+            formatVND(debtTotal(allUnpaid));
+
+        if (!appState.clients.length) {
+            grid.innerHTML = `
+                <div class="col-span-full bg-white p-8 rounded-2xl
+                            border border-stone-200 text-center
+                            text-xs text-stone-500">
+                    Chưa có khách sỉ.
+                    Khi lên đơn, chọn Khách sỉ rồi nhập tên khách;
+                    hệ thống sẽ tự lưu khách vào đây.
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = appState.clients.map(client => {
+            const orders = allOrders.filter(order =>
+                order.clientId === client.id
+            );
+
+            const unpaid = debtOrders(client.id);
+            const debt = debtTotal(unpaid);
+
+            const revenue = debtTotal(
+                orders.filter(order =>
+                    String(order.deliveryDate || '')
+                        .startsWith(month)
+                )
+            );
+
+            const clientArg = escapeHTML(
+                JSON.stringify(client.id)
+            );
+
+            const contact = [client.phone, client.address]
+                .filter(Boolean)
+                .join(' • ');
+
+            return `
+                <div class="bg-white rounded-2xl border
+                            ${debt > 0
+                                ? 'border-rose-200'
+                                : 'border-stone-200'}
+                            p-4 shadow-2xs space-y-3
+                            flex flex-col justify-between">
+
+                    <div class="space-y-2">
+                        <div class="flex items-start
+                                    justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold
+                                           text-stone-900">
+                                    ${escapeHTML(client.name)}
+                                </h3>
+
+                                <div class="text-xs text-stone-500 mt-0.5">
+                                    ${escapeHTML(contact)}
+                                </div>
+                            </div>
+
+                            <div class="flex gap-1">
+                                <button type="button"
+                                    onclick="openClientModal(${clientArg})"
+                                    title="Sửa khách"
+                                    class="p-1.5 rounded-lg
+                                           bg-stone-100 text-stone-700">
+                                    <i data-lucide="pencil"
+                                       class="w-3.5 h-3.5"></i>
+                                </button>
+
+                                <button type="button"
+                                    onclick="deleteClient(${clientArg})"
+                                    title="Xóa khách"
+                                    class="p-1.5 rounded-lg
+                                           bg-rose-50 text-rose-600">
+                                    <i data-lucide="trash-2"
+                                       class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2
+                                    bg-cream-50 p-2.5 rounded-xl
+                                    border border-cream-200 text-xs">
+                            <div>
+                                <span class="text-stone-500
+                                             block text-[11px]">
+                                    Doanh số tháng ${escapeHTML(month)}:
+                                </span>
+                                <strong class="text-leaf-800 text-sm">
+                                    ${formatVND(revenue)}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span class="text-stone-500
+                                             block text-[11px]">
+                                    Đang nợ (${unpaid.length} đơn):
+                                </span>
+                                <strong class="text-sm
+                                    ${debt > 0
+                                        ? 'text-rose-600'
+                                        : 'text-emerald-700'}">
+                                    ${formatVND(debt)}
+                                </strong>
+                            </div>
+                        </div>
+
+                        ${client.note ? `
+                            <div class="text-[11px]
+                                        text-stone-500 italic">
+                                📝 ${escapeHTML(client.note)}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="pt-2 border-t border-stone-100
+                                flex flex-wrap items-center gap-2">
+
+                        <button type="button"
+                            onclick="openOrderModal(null, ${clientArg})"
+                            class="flex-1 px-3 py-2 rounded-xl
+                                   bg-leaf-800 hover:bg-leaf-700
+                                   text-white text-xs font-bold">
+                            + Lên đơn sỉ
+                        </button>
+
+                        ${debt > 0 ? `
+                            <button type="button"
+                                onclick="openClientDebtQrModal(${clientArg})"
+                                class="px-3 py-2 rounded-xl
+                                       bg-amber-100 hover:bg-amber-200
+                                       text-amber-950 text-xs font-bold">
+                                QR tổng nợ
+                            </button>
+
+                            <button type="button"
+                                onclick="settleClientDebt(${clientArg})"
+                                class="px-3 py-2 rounded-xl
+                                       bg-emerald-600 hover:bg-emerald-500
+                                       text-white text-xs font-bold">
+                                Tất toán nợ
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+    };
+
+    function debtSignature(orders) {
+        return orders
+            .map(order =>
+                `${order.id}:${Number(order.totalAmount)}`
+            )
+            .sort()
+            .join('|');
+    }
+
+    // QR gộp toàn bộ đơn chưa thanh toán của một khách.
+    function openClientDebtQrModal(clientId) {
+        const client = appState.clients.find(c =>
+            c.id === clientId
+        );
+
+        if (!client) {
+            showToast('Không tìm thấy khách sỉ.', 'error');
+            return;
+        }
+
+        const orders = debtOrders(clientId);
+        const amount = Math.round(debtTotal(orders));
+
+        if (!Number.isSafeInteger(amount) || amount <= 0) {
+            showToast(
+                'Khách này không có công nợ cần thanh toán.',
+                'info'
+            );
+            return;
+        }
+
+        const bank = appState.bank || {};
+
+        if (!bank.accountNo) {
+            showToast(
+                'Nhập tài khoản nhận tiền trong Cài đặt & Đồng bộ trước.',
+                'error'
+            );
+            openSettingsModal();
+            return;
+        }
+
+        if (
+            !/^[a-zA-Z0-9]+$/.test(bank.bankId || '') ||
+            !/^[a-zA-Z0-9]{3,40}$/.test(bank.accountNo)
+        ) {
+            showToast(
+                'Mã ngân hàng hoặc số tài khoản chưa hợp lệ.',
+                'error'
+            );
+            return;
+        }
+
+        let hash = 2166136261;
+
+        for (const char of clientId + debtSignature(orders)) {
+            hash = Math.imul(
+                hash ^ char.charCodeAt(0),
+                16777619
+            );
+        }
+
+        const memo =
+            `GT CN ${(hash >>> 0).toString(36).toUpperCase()}`;
+
+        const params = new URLSearchParams({
+            amount: String(amount),
+            addInfo: memo,
+            accountName: bank.accountName || ''
+        });
+
+        const qrUrl =
+            `https://img.vietqr.io/image/` +
+            `${bank.bankId}-${bank.accountNo}-compact2.png?${params}`;
+
+        const clientArg = escapeHTML(
+            JSON.stringify(clientId)
+        );
+
+        document.getElementById('qr-modal-body').innerHTML = `
+            <div class="font-extrabold text-leaf-900 text-sm">
+                Thanh toán tổng nợ: ${escapeHTML(client.name)}
+            </div>
+
+            <div class="text-xs text-stone-500">
+                Gộp ${orders.length} đơn chưa thanh toán
+                • Tất cả thời gian
+            </div>
+
+            <img
+                src="${escapeHTML(qrUrl)}"
+                alt="Mã QR thanh toán tổng công nợ"
+                class="w-56 h-auto mx-auto rounded-2xl
+                       border border-stone-200"
+                onerror="
+                    this.hidden = true;
+                    this.nextElementSibling.classList.remove('hidden');
+                "
+            >
+
+            <p class="hidden p-3 bg-amber-50 rounded-xl
+                      text-xs text-amber-900">
+                Không tải được QR. Kiểm tra mạng;
+                bạn vẫn có thể chuyển khoản theo thông tin bên dưới.
+            </p>
+
+            <div class="text-xl font-extrabold text-gac-700">
+                ${formatVND(amount)}
+            </div>
+
+            <div class="text-xs font-bold text-leaf-900">
+                ${escapeHTML(bank.bankId)}
+                • ${escapeHTML(bank.accountNo)}
+            </div>
+
+            <div class="text-xs text-stone-600">
+                ${escapeHTML(bank.accountName || '')}
+            </div>
+
+            <div class="text-xs text-stone-600">
+                Nội dung:
+                <strong>${escapeHTML(memo)}</strong>
+            </div>
+
+            <div class="text-left max-h-36 overflow-y-auto
+                        rounded-xl bg-stone-50 p-3
+                        space-y-1 text-xs">
+                ${orders.map(order => `
+                    <div class="flex justify-between gap-2">
+                        <span>
+                            ${escapeHTML(
+                                formatDateVN(order.deliveryDate)
+                            )}
+                            • ${escapeHTML(order.customerName)}
+                        </span>
+                        <strong>
+                            ${formatVND(order.totalAmount)}
+                        </strong>
+                    </div>
+                `).join('')}
+            </div>
+
+            <p class="text-[11px] text-stone-500">
+                Tạo QR chưa xóa công nợ.
+                Chỉ bấm tất toán sau khi đã kiểm tra
+                tiền vào tài khoản.
+            </p>
+
+            <button type="button"
+                onclick="
+                    closeQrModal();
+                    settleClientDebt(${clientArg});
+                "
+                class="w-full px-3 py-2 rounded-xl
+                       bg-emerald-600 hover:bg-emerald-500
+                       text-white text-xs font-bold">
+                Đã nhận tiền — Tất toán nợ
+            </button>
+        `;
+
+        const qrModal = document.getElementById('qr-modal');
+        const panel = qrModal.firstElementChild;
+
+        if (panel) {
+            panel.style.maxHeight = '92vh';
+            panel.style.overflowY = 'auto';
+        }
+
+        qrModal.classList.remove('hidden');
+    }
+
+    // Tất toán đúng các đơn chưa trả của khách đang chọn.
+    settleClientDebt = function (clientId) {
+        const client = appState.clients.find(c =>
+            c.id === clientId
+        );
+
+        if (!client) return;
+
+        const unpaid = debtOrders(clientId);
+
+        if (!unpaid.length) {
+            showToast('Khách này đã hết công nợ.', 'info');
+            return;
+        }
+
+        const signature = debtSignature(unpaid);
+
+        openConfirmModal(
+            'Xác nhận đã nhận tiền',
+            `Đã nhận đủ ${formatVND(debtTotal(unpaid))} ` +
+            `cho ${unpaid.length} đơn của "${client.name}"?`,
+            () => {
+                const current = debtOrders(clientId);
+
+                if (debtSignature(current) !== signature) {
+                    showToast(
+                        'Công nợ vừa thay đổi. Vui lòng kiểm tra lại trước khi tất toán.',
+                        'error'
+                    );
+                    return;
+                }
+
+                const before = JSON.parse(
+                    JSON.stringify(appState)
+                );
+
+                try {
+                    const paidAt = new Date().toISOString();
+
+                    current.forEach(order => {
+                        order.paymentStatus = 'paid';
+                        order.paidAt = paidAt;
+                    });
+
+                    saveAppState();
+                } catch (error) {
+                    appState = before;
+
+                    showToast(
+                        `Chưa lưu được tất toán: ${error.message}`,
+                        'error'
+                    );
+                    return;
+                }
+
+                refreshAllOrderDashboard();
+                renderWholesaleView();
+
+                if (currentMainView === 'finance') {
+                    renderFinanceView();
+                }
+
+                showToast(
+                    `Đã tất toán ${formatVND(debtTotal(current))} ` +
+                    `cho "${client.name}"!`
+                );
+            }
+        );
+    };
+
+    // Xử lý cả dữ liệu nhận từ Cloud hoặc khôi phục JSON.
+    const originalApplyRemoteStateObject =
+        applyRemoteStateObject;
+
+    applyRemoteStateObject = function (remoteData) {
+        originalApplyRemoteStateObject(remoteData);
+        saveRepairs();
+    };
+
+    window.openClientDebtQrModal = openClientDebtQrModal;
+
+    try {
+        saveRepairs();
+    } catch (error) {
+        showToast(
+            `Chưa lưu được liên kết công nợ: ${error.message}`,
+            'error'
+        );
+    }
+})();
         Object.assign(window, {
             switchMainView,
             setDateScope,

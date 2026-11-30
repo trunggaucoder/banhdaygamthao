@@ -180,7 +180,7 @@
         <!-- =================================================================== -->
         <section id="view-orders" class="space-y-4">
 
-            <!-- Bảng Tổng Hợp Sản Lượng Bánh Cần Làm Trong Kỳ (Hiển thị trực tiếp) -->
+            <!-- Bảng Tổng Hợp Sản Lượng Bánh Cần Làm Trong Kỳ -->
             <div class="bg-cream-50 rounded-2xl border border-cream-200 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
@@ -243,7 +243,6 @@
             <!-- Thanh Bộ Lọc Ngày, Tìm Kiếm & Chuyển Chế Độ Hiển Thị (Bảng / Thẻ) -->
             <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-2xs space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <!-- Chọn phạm vi ngày -->
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button type="button" onclick="setDateScope('today')" id="scope-btn-today" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-leaf-800 text-white">Hôm nay</button>
                         <button type="button" onclick="setDateScope('tomorrow')" id="scope-btn-tomorrow" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-stone-100 text-stone-700 hover:bg-stone-200">Ngày mai</button>
@@ -254,7 +253,6 @@
                         </div>
                     </div>
 
-                    <!-- Tìm kiếm & Nút đổi dạng Bảng / Thẻ -->
                     <div class="flex items-center gap-2 w-full sm:w-auto">
                         <div class="relative flex-1 sm:w-64">
                             <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -278,6 +276,7 @@
                     <button type="button" onclick="setOrderStatusFilter('all')" id="status-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-800 text-white whitespace-nowrap">Tất cả (0)</button>
                     <button type="button" onclick="setOrderStatusFilter('pending')" id="status-filter-pending" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 whitespace-nowrap">Chờ làm (0)</button>
                     <button type="button" onclick="setOrderStatusFilter('making')" id="status-filter-making" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 border border-blue-200 text-blue-900 hover:bg-blue-100 whitespace-nowrap">Đang làm (0)</button>
+                    <button type="button" onclick="setOrderStatusFilter('done')" id="status-filter-done" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 border border-teal-200 text-teal-900 hover:bg-teal-100 whitespace-nowrap">Làm xong (0)</button>
                     <button type="button" onclick="setOrderStatusFilter('delivered')" id="status-filter-delivered" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 whitespace-nowrap">Đã giao (0)</button>
                     <button type="button" onclick="setOrderStatusFilter('unpaid')" id="status-filter-unpaid" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100 whitespace-nowrap">Chưa thu tiền (0)</button>
                     <button type="button" onclick="setOrderStatusFilter('wholesale')" id="status-filter-wholesale" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-900 hover:bg-purple-100 whitespace-nowrap">Khách Sỉ (0)</button>
@@ -289,13 +288,13 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- PHÂN HỆ 2: TÍNH TỶ LỆ NGÂM GẠO, ĐỖ & GẤC                            -->
+        <!-- PHÂN HỆ 2: TÍNH TỶ LỆ NGÂM GẠO, ĐỖ & MỨT BÍ                         -->
         <!-- =================================================================== -->
         <section id="view-calculator" class="hidden space-y-4">
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-stone-900">Tính Tỷ Lệ Ngâm Gạo Nếp, Đỗ Xanh & Gấc</h2>
-                    <p class="text-xs text-stone-500">Tự động quy đổi khối lượng nguyên liệu cần ngâm theo đơn hàng hoặc tính nhẩm theo số lượng bánh dự kiến</p>
+                    <h2 class="text-base sm:text-lg font-extrabold text-stone-900">Tính Tỷ Lệ Ngâm Gạo Nếp, Đỗ Xanh & Mứt Bí</h2>
+                    <p class="text-xs text-stone-500">Tự động quy đổi khối lượng nguyên liệu cần chuẩn bị theo đơn hàng hoặc tính nhẩm theo số lượng bánh dự kiến</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200 overflow-x-auto max-w-full">
@@ -307,12 +306,12 @@
                     <input type="date" id="calc-custom-date" onchange="setCalcSourceMode('custom')" class="hidden px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-300 text-xs font-bold text-stone-800 outline-none">
                     <button type="button" onclick="copySoakingReportText()" class="px-3.5 py-2 rounded-xl bg-gac-600 hover:bg-gac-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                         <i data-lucide="copy" class="w-4 h-4"></i>
-                        <span>Copy phiếu ngâm gạo đỗ</span>
+                        <span>Copy phiếu nguyên liệu</span>
                     </button>
                 </div>
             </div>
 
-            <!-- 4 Thẻ Kết Quả Khối Lượng Cần Ngâm -->
+            <!-- 4 Thẻ Kết Quả Khối Lượng Cần Chuẩn Bị -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
                     <div class="text-xs font-bold text-stone-500 flex items-center justify-between">
@@ -332,11 +331,11 @@
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs">
                     <div class="text-xs font-bold text-stone-500 flex items-center justify-between">
-                        <span>Ruột gấc cần chuẩn bị</span>
-                        <span class="px-2 py-0.5 rounded-md bg-gac-100 text-gac-700 text-[10px] font-extrabold">GẤC TƯƠI</span>
+                        <span>Mứt bí cần chuẩn bị</span>
+                        <span class="px-2 py-0.5 rounded-md bg-gac-100 text-gac-700 text-[10px] font-extrabold">MỨT BÍ</span>
                     </div>
                     <div id="calc-total-gac" class="text-2xl font-extrabold text-gac-600 mt-1">0 kg</div>
-                    <div id="calc-gac-note" class="text-[11px] text-stone-500 mt-0.5">Khoảng 0 quả gấc trung bình</div>
+                    <div id="calc-gac-note" class="text-[11px] text-stone-500 mt-0.5">Chuẩn bị mứt bí hạt lựu</div>
                 </div>
                 <div class="bg-leaf-900 text-white p-4 rounded-2xl border border-leaf-800 shadow-2xs">
                     <div class="text-xs font-bold text-leaf-200">Tổng sản lượng quy đổi</div>
@@ -350,7 +349,7 @@
                 <div class="px-4 py-3 border-b border-stone-200 bg-cream-50 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="text-sm font-extrabold text-stone-900">Bảng Định Mức Tỷ Lệ & Quy Đổi Chi Tiết Từng Loại Bánh</h3>
-                        <p class="text-[11px] text-stone-500">Bạn có thể sửa trực tiếp định mức (gram trên 1 đơn vị bánh) cho chuẩn công thức nhà mình rồi bấm Lưu</p>
+                        <p class="text-[11px] text-stone-500">Định mức này dùng để tính ngâm gạo đỗ, mứt bí và <strong>tự động trừ kho nguyên liệu</strong> ngay khi đơn hàng chuyển sang <strong>Làm xong</strong> hoặc <strong>Đã giao</strong></p>
                     </div>
                     <button type="button" onclick="saveRecipeRatios()" class="px-3.5 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold flex items-center gap-1.5">
                         <i data-lucide="save" class="w-3.5 h-3.5"></i>
@@ -358,15 +357,16 @@
                     </button>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[760px]">
+                    <table class="w-full text-left border-collapse min-w-[920px]">
                         <thead class="bg-stone-100 text-stone-700 text-xs">
                             <tr>
                                 <th class="p-3 font-bold">Tên loại bánh</th>
                                 <th class="p-3 font-bold text-center">Số lượng bánh</th>
                                 <th class="p-3 font-bold text-center">Định mức Gạo (g/sp)</th>
                                 <th class="p-3 font-bold text-center">Định mức Đỗ (g/sp)</th>
-                                <th class="p-3 font-bold text-center">Định mức Gấc (g/sp)</th>
-                                <th class="p-3 font-bold text-right">Tổng Gạo & Đỗ quy đổi</th>
+                                <th class="p-3 font-bold text-center">Định mức Mứt bí (g/sp)</th>
+                                <th class="p-3 font-bold">Vật tư phụ trừ kho (1 bánh)</th>
+                                <th class="p-3 font-bold text-right">Tổng Gạo, Đỗ & Mứt bí quy đổi</th>
                             </tr>
                         </thead>
                         <tbody id="calc-breakdown-tbody" class="divide-y divide-stone-200 text-xs"></tbody>
@@ -486,7 +486,7 @@
             <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-stone-900">Kho Nguyên Liệu & Vật Tư</h2>
-                    <p class="text-xs text-stone-500">Theo dõi tồn kho thực tế, đơn giá nhập và tự động báo đỏ khi chạm mức tối thiểu</p>
+                    <p class="text-xs text-stone-500">Theo dõi tồn kho thực tế, tự động trừ nguyên liệu khi làm xong đơn và báo đỏ khi chạm mức tối thiểu</p>
                 </div>
                 <button type="button" onclick="openInventoryModal()" class="px-3.5 py-2 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold flex items-center gap-1.5">
                     <i data-lucide="plus" class="w-4 h-4"></i>
@@ -494,7 +494,43 @@
                 </button>
             </div>
 
+            <!-- Cấu hình liên kết tự động trừ kho khi làm xong đơn -->
+            <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-leaf-900">⚙️ Liên Kết Tự Động Trừ Kho Khi Làm Xong Đơn</h3>
+                        <p class="text-[11px] text-stone-600">Chọn nguyên liệu trong kho tương ứng với Gạo nếp, Đỗ xanh và Mứt bí để hệ thống tự động trừ khi đơn chuyển sang <strong>Làm xong</strong> / <strong>Đã giao</strong>.</p>
+                    </div>
+                    <button type="button" onclick="switchMainView('calculator')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-xs font-bold text-leaf-900">
+                        Chỉnh định mức từng bánh →
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-700 mb-1">Kho Gạo nếp</label>
+                        <select id="map-inv-rice" onchange="saveInventoryMapping()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-700 mb-1">Kho Đỗ xanh</label>
+                        <select id="map-inv-bean" onchange="saveInventoryMapping()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-700 mb-1">Kho Mứt bí</label>
+                        <select id="map-inv-gac" onchange="saveInventoryMapping()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700"></select>
+                    </div>
+                </div>
+            </div>
+
             <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+            <!-- Lịch sử biến động & tự động trừ kho -->
+            <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs">
+                <div class="px-4 py-3 border-b border-stone-200 bg-stone-50 flex items-center justify-between">
+                    <h3 class="text-xs sm:text-sm font-extrabold text-stone-900">Lịch Sử Trừ Kho Tự Động & Nhập Xuất Gần Đây</h3>
+                    <span class="text-[11px] text-stone-500">Tự động cập nhật theo đơn hàng</span>
+                </div>
+                <div id="inventory-logs-list" class="divide-y divide-stone-100 max-h-72 overflow-y-auto"></div>
+            </div>
         </section>
     </main>
 
@@ -582,6 +618,7 @@
                         <select id="order-status" class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs font-bold outline-none">
                             <option value="pending">Chờ làm</option>
                             <option value="making">Đang làm</option>
+                            <option value="done">Làm xong (Tự trừ kho)</option>
                             <option value="delivered">Đã giao</option>
                         </select>
                     </div>
@@ -723,7 +760,7 @@
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1">Danh mục</label>
                     <select id="tx-category" class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs font-semibold outline-none">
-                        <option value="Nguyên liệu làm bánh">Nguyên liệu làm bánh (Gạo, đỗ, gấc...)</option>
+                        <option value="Nguyên liệu làm bánh">Nguyên liệu làm bánh (Gạo, đỗ, mứt bí...)</option>
                         <option value="Lá dong / Bao bì / Lạt">Lá dong / Bao bì / Lạt</option>
                         <option value="Gas / Điện / Nước">Gas / Điện / Nước</option>
                         <option value="Shipper / Vận chuyển">Shipper / Vận chuyển</option>
@@ -1031,117 +1068,6 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
-        function updateSettingsProductField(idx, field, value) {
-            if (!tempSettingsProducts[idx]) return;
-            if (field === 'retailPrice' || field === 'wholesalePrice') {
-                tempSettingsProducts[idx][field] = Math.max(0, Number(value || 0));
-            } else {
-                tempSettingsProducts[idx][field] = String(value || '');
-            }
-        }
-
-        function renderSettingsProductsList(focusLastRow = false) {
-            const list = document.getElementById('settings-products-list');
-            if (tempSettingsProducts.length === 0) {
-                list.innerHTML = `
-                    <div class="p-3 rounded-xl border border-dashed border-stone-300 text-center text-xs text-stone-500">
-                        Chưa có loại bánh nào. Bấm <strong>"+ Thêm loại bánh"</strong> ở góc trên để thêm.
-                    </div>
-                `;
-                return;
-            }
-            list.innerHTML = tempSettingsProducts.map((p, idx) => `
-                <div data-product-row="${idx}" class="grid grid-cols-12 gap-1.5 items-center bg-stone-50 p-2 rounded-xl border border-stone-200">
-                    <input type="text" data-field="name" value="${escapeHTML(p.name)}" placeholder="Tên loại bánh..." oninput="updateSettingsProductField(${idx}, 'name', this.value)" class="col-span-4 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
-                    <input type="text" data-field="unit" value="${escapeHTML(p.unit || 'chiếc')}" placeholder="chiếc" oninput="updateSettingsProductField(${idx}, 'unit', this.value)" class="col-span-2 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-center outline-none focus:border-leaf-700">
-                    <input type="number" data-field="retailPrice" value="${p.retailPrice}" min="0" step="500" oninput="updateSettingsProductField(${idx}, 'retailPrice', this.value)" class="col-span-2 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
-                    <input type="number" data-field="wholesalePrice" value="${p.wholesalePrice}" min="0" step="500" oninput="updateSettingsProductField(${idx}, 'wholesalePrice', this.value)" class="col-span-3 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
-                    <button type="button" onclick="removeProductRow(${idx})" title="Xóa loại bánh này" class="col-span-1 flex justify-center text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            `).join('');
-            if (window.lucide) lucide.createIcons();
-
-            if (focusLastRow) {
-                const rows = list.querySelectorAll('[data-product-row]');
-                const lastRow = rows[rows.length - 1];
-                const nameInput = lastRow ? lastRow.querySelector('input[data-field="name"]') : null;
-                if (nameInput) {
-                    nameInput.focus();
-                    nameInput.select();
-                }
-            }
-        }
-
-        function addNewProductRow() {
-            tempSettingsProducts.push({
-                id: generateId('prod'),
-                name: '',
-                retailPrice: 0,
-                wholesalePrice: 0,
-                unit: 'chiếc'
-            });
-            renderSettingsProductsList(true);
-        }
-
-        function removeProductRow(idx) {
-            tempSettingsProducts.splice(idx, 1);
-            renderSettingsProductsList(false);
-        }
-
-        async function saveSettings() {
-            // Đồng bộ lại trực tiếp từ các ô nhập trên giao diện để đảm bảo không sót ký tự nào
-            const rowEls = document.querySelectorAll('#settings-products-list [data-product-row]');
-            rowEls.forEach((rowEl, idx) => {
-                if (!tempSettingsProducts[idx]) return;
-                const nameVal = rowEl.querySelector('[data-field="name"]')?.value ?? tempSettingsProducts[idx].name;
-                const unitVal = rowEl.querySelector('[data-field="unit"]')?.value ?? tempSettingsProducts[idx].unit;
-                const retailVal = rowEl.querySelector('[data-field="retailPrice"]')?.value ?? tempSettingsProducts[idx].retailPrice;
-                const wholesaleVal = rowEl.querySelector('[data-field="wholesalePrice"]')?.value ?? tempSettingsProducts[idx].wholesalePrice;
-                tempSettingsProducts[idx].name = String(nameVal).trim();
-                tempSettingsProducts[idx].unit = String(unitVal).trim() || 'chiếc';
-                tempSettingsProducts[idx].retailPrice = Math.max(0, Number(retailVal || 0));
-                tempSettingsProducts[idx].wholesalePrice = Math.max(0, Number(wholesaleVal || 0));
-            });
-
-            const validProducts = tempSettingsProducts.filter(p => p.name.trim().length > 0);
-
-            appState.products = validProducts;
-            appState.products.forEach(p => getProductRecipeRatio(p.id));
-            appState.bank = {
-                bankId: document.getElementById('setting-bank-id').value,
-                accountNo: document.getElementById('setting-bank-account').value.trim(),
-                accountName: document.getElementById('setting-bank-owner').value.trim().toUpperCase()
-            };
-
-            const ghToken = document.getElementById('setting-github-token').value.trim();
-            const fbRaw = document.getElementById('setting-firebase-config').value.trim();
-            const isFbVisible = !document.getElementById('cloud-panel-firebase').classList.contains('hidden');
-
-            // Chỉ kết nối mới nếu cấu hình Cloud thay đổi hoặc chưa kết nối (tránh kéo dữ liệu cũ đè lên bánh vừa sửa)
-            if (isFbVisible && fbRaw) {
-                const parsedNewCfg = parseFirebaseConfigInput(fbRaw);
-                const savedCfgStr = localStorage.getItem(CLOUD_CONFIG_KEY) || '';
-                const isSameFb = activeSyncProvider === 'firebase' && parsedNewCfg && JSON.stringify(parsedNewCfg) === savedCfgStr;
-                if (!isSameFb) {
-                    await initFirebaseCloudSync(fbRaw, true);
-                }
-            } else if (!isFbVisible && ghToken) {
-                const savedGhToken = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
-                const isSameGh = activeSyncProvider === 'github' && ghToken === savedGhToken;
-                if (!isSameGh) {
-                    await initGithubCloudSync(ghToken, true);
-                }
-            }
-
-            saveAppState();
-            closeSettingsModal();
-            refreshAllOrderDashboard();
-            if (currentMainView === 'calculator') renderCalculatorView();
-            showToast('Đã lưu danh mục bánh & cài đặt!');
-        }
-
         function getCurrentMonthString() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -1160,10 +1086,12 @@
         const DEFAULT_STATE = {
             products: [],
             recipeRatios: {},
+            inventoryMapping: { riceInvId: '', beanInvId: '', gacInvId: '' },
             clients: [],
             orders: [],
             transactions: [],
             inventory: [],
+            inventoryLogs: [],
             financeSettings: { initialBalance: 0 },
             bank: { bankId: 'VCB', accountNo: '', accountName: '' },
             updatedAt: new Date().toISOString()
@@ -1175,7 +1103,6 @@
                 if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
                 const parsed = JSON.parse(raw);
 
-                // Tự động dọn sạch nếu bộ nhớ trình duyệt chỉ đang lưu dữ liệu mẫu mặc định cũ
                 const isUntouchedLegacySample =
                     Array.isArray(parsed.orders) && parsed.orders.length === 0 &&
                     Array.isArray(parsed.transactions) && parsed.transactions.length === 0 &&
@@ -1190,10 +1117,14 @@
                 return {
                     products: Array.isArray(parsed.products) ? parsed.products : [],
                     recipeRatios: parsed.recipeRatios && typeof parsed.recipeRatios === 'object' ? parsed.recipeRatios : {},
+                    inventoryMapping: parsed.inventoryMapping && typeof parsed.inventoryMapping === 'object'
+                        ? { riceInvId: parsed.inventoryMapping.riceInvId || '', beanInvId: parsed.inventoryMapping.beanInvId || '', gacInvId: parsed.inventoryMapping.gacInvId || '' }
+                        : { riceInvId: '', beanInvId: '', gacInvId: '' },
                     clients: Array.isArray(parsed.clients) ? parsed.clients : [],
                     orders: Array.isArray(parsed.orders) ? parsed.orders : [],
                     transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
                     inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+                    inventoryLogs: Array.isArray(parsed.inventoryLogs) ? parsed.inventoryLogs : [],
                     financeSettings: parsed.financeSettings || { initialBalance: 0 },
                     bank: parsed.bank || DEFAULT_STATE.bank,
                     updatedAt: parsed.updatedAt || new Date().toISOString()
@@ -1341,10 +1272,14 @@
                 recipeRatios: remoteData.recipeRatios && typeof remoteData.recipeRatios === 'object'
                     ? remoteData.recipeRatios
                     : (appState.recipeRatios || {}),
+                inventoryMapping: remoteData.inventoryMapping && typeof remoteData.inventoryMapping === 'object'
+                    ? remoteData.inventoryMapping
+                    : (appState.inventoryMapping || { riceInvId: '', beanInvId: '', gacInvId: '' }),
                 clients: Array.isArray(remoteData.clients) ? remoteData.clients : [],
                 orders: Array.isArray(remoteData.orders) ? remoteData.orders : [],
                 transactions: Array.isArray(remoteData.transactions) ? remoteData.transactions : [],
                 inventory: Array.isArray(remoteData.inventory) ? remoteData.inventory : [],
+                inventoryLogs: Array.isArray(remoteData.inventoryLogs) ? remoteData.inventoryLogs : [],
                 financeSettings: remoteData.financeSettings || { initialBalance: 0 },
                 bank: remoteData.bank || appState.bank,
                 updatedAt: remoteData.updatedAt || new Date().toISOString()
@@ -1795,7 +1730,6 @@
             const tomorrowStr = getLocalDateString(1);
             const customDate = document.getElementById('custom-scope-date')?.value || todayStr;
 
-            // Cập nhật nhãn phạm vi
             const scopeLabelEl = document.getElementById('production-scope-label');
             if (scopeLabelEl) {
                 if (currentDateScope === 'today') scopeLabelEl.textContent = `Hôm nay (${formatDateVN(todayStr)})`;
@@ -1804,7 +1738,6 @@
                 else scopeLabelEl.textContent = 'Tất cả các ngày';
             }
 
-            // Huy hiệu số đơn trên thanh tab & thông tin đơn ngày mai
             const navOrdBadge = document.getElementById('nav-orders-count');
             const navWsBadge = document.getElementById('nav-wholesale-count');
             if (navOrdBadge) navOrdBadge.textContent = scopedOrders.length;
@@ -1817,7 +1750,6 @@
                 tomorrowBadgeEl.textContent = `Ngày mai (${formatDateVN(tomorrowStr)}): ${tomorrowOrders.length} đơn (${tomorrowCakes} bánh)`;
             }
 
-            // Tính KPI
             let totalRevenue = 0;
             let retailRevenue = 0;
             let wholesaleRevenue = 0;
@@ -1872,7 +1804,6 @@
             document.getElementById('kpi-unpaid-amount').textContent = formatVND(unpaidAmount);
             document.getElementById('kpi-unpaid-count').textContent = `${unpaidCount} đơn chờ thu tiền`;
 
-            // Render bảng tổng hợp sản lượng bánh ngay trên màn hình chính
             const prodGrid = document.getElementById('live-production-breakdown');
             const entries = Object.values(productTotals);
             prodGrid.innerHTML = entries.length > 0 ? entries.map(item => `
@@ -1901,6 +1832,9 @@
             if (status === 'making') {
                 return { label: 'Đang làm', badgeClass: 'bg-blue-100 text-blue-900 border-blue-200' };
             }
+            if (status === 'done') {
+                return { label: 'Làm xong', badgeClass: 'bg-teal-100 text-teal-900 border-teal-300' };
+            }
             if (status === 'delivered') {
                 return { label: 'Đã giao', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200' };
             }
@@ -1914,11 +1848,11 @@
             const scopedOrders = getScopedOrders();
             const searchQuery = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
 
-            // Cập nhật số đếm trên thanh bộ lọc trạng thái
             const counts = {
                 all: scopedOrders.length,
                 pending: scopedOrders.filter(o => o.status === 'pending').length,
                 making: scopedOrders.filter(o => o.status === 'making').length,
+                done: scopedOrders.filter(o => o.status === 'done').length,
                 delivered: scopedOrders.filter(o => o.status === 'delivered').length,
                 unpaid: scopedOrders.filter(o => o.paymentStatus !== 'paid').length,
                 wholesale: scopedOrders.filter(o => o.customerType === 'wholesale').length
@@ -1928,6 +1862,7 @@
                 all: `Tất cả (${counts.all})`,
                 pending: `Chờ làm (${counts.pending})`,
                 making: `Đang làm (${counts.making})`,
+                done: `Làm xong (${counts.done})`,
                 delivered: `Đã giao (${counts.delivered})`,
                 unpaid: `Chưa thu tiền (${counts.unpaid})`,
                 wholesale: `Khách Sỉ (${counts.wholesale})`
@@ -1937,6 +1872,7 @@
                 all: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 border border-stone-200 text-stone-700 hover:bg-stone-200 whitespace-nowrap',
                 pending: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 whitespace-nowrap',
                 making: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 border border-blue-200 text-blue-900 hover:bg-blue-100 whitespace-nowrap',
+                done: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 border border-teal-200 text-teal-900 hover:bg-teal-100 whitespace-nowrap',
                 delivered: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 whitespace-nowrap',
                 unpaid: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100 whitespace-nowrap',
                 wholesale: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-900 hover:bg-purple-100 whitespace-nowrap'
@@ -1951,10 +1887,10 @@
                     : defaultFilterStyles[key];
             });
 
-            // Lọc theo trạng thái & từ khóa tìm kiếm
             const filtered = scopedOrders.filter(o => {
                 if (currentOrderStatusFilter === 'pending' && o.status !== 'pending') return false;
                 if (currentOrderStatusFilter === 'making' && o.status !== 'making') return false;
+                if (currentOrderStatusFilter === 'done' && o.status !== 'done') return false;
                 if (currentOrderStatusFilter === 'delivered' && o.status !== 'delivered') return false;
                 if (currentOrderStatusFilter === 'unpaid' && o.paymentStatus === 'paid') return false;
                 if (currentOrderStatusFilter === 'wholesale' && o.customerType !== 'wholesale') return false;
@@ -2036,9 +1972,10 @@
                                                     <div class="text-sm font-extrabold text-stone-900">${formatVND(o.totalAmount)}</div>
                                                 </td>
                                                 <td class="p-3 text-center whitespace-nowrap">
-                                                    <button type="button" onclick="cycleOrderStatus('${o.id}')" title="Bấm để đổi trạng thái" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${st.badgeClass}">
+                                                    <button type="button" onclick="cycleOrderStatus('${o.id}')" title="Bấm để đổi trạng thái (Làm xong sẽ tự trừ kho)" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${st.badgeClass}">
                                                         ${st.label}
                                                     </button>
+                                                    ${o.inventoryDeducted ? `<div class="text-[10px] font-bold text-teal-700 mt-1">📦 Đã trừ kho</div>` : ''}
                                                 </td>
                                                 <td class="p-3 text-center whitespace-nowrap">
                                                     <button type="button" onclick="toggleOrderPaymentStatus('${o.id}')" title="Bấm để đổi trạng thái thu tiền" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${isPaid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}">
@@ -2108,9 +2045,10 @@
                                     </div>
 
                                     <div class="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
-                                        <div class="flex items-center gap-1.5">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
                                             <button type="button" onclick="cycleOrderStatus('${o.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold ${st.badgeClass}">${st.label}</button>
                                             <button type="button" onclick="toggleOrderPaymentStatus('${o.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold ${isPaid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-50 text-rose-700 border-rose-200'}">${isPaid ? '✓ Đã thu' : 'Chưa thu'}</button>
+                                            ${o.inventoryDeducted ? `<span class="px-2 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[10px] font-extrabold text-teal-800">📦 Đã trừ kho</span>` : ''}
                                         </div>
                                         <div class="flex items-center gap-1">
                                             <button type="button" onclick="copyOrderZaloMessage('${o.id}')" title="Copy Zalo" class="p-2 rounded-xl bg-sky-50 text-sky-700"><i data-lucide="message-square" class="w-4 h-4"></i></button>
@@ -2133,12 +2071,30 @@
         function cycleOrderStatus(orderId) {
             const o = appState.orders.find(item => item.id === orderId);
             if (!o) return;
-            const orderFlow = ['pending', 'making', 'delivered'];
+            const orderFlow = ['pending', 'making', 'done', 'delivered'];
             const nextIdx = (orderFlow.indexOf(o.status) + 1) % orderFlow.length;
             o.status = orderFlow[nextIdx];
+
+            const syncResult = syncOrderInventoryDeduction(o);
             saveAppState();
             refreshAllOrderDashboard();
-            showToast(`Đã chuyển trạng thái đơn "${o.customerName}" sang: ${getOrderStatusMeta(o.status).label}`);
+            updateInventoryAlertBadge();
+            if (currentMainView === 'inventory') renderInventoryView();
+
+            const statusLabel = getOrderStatusMeta(o.status).label;
+            if (syncResult && syncResult.action === 'deducted') {
+                if (syncResult.appliedList.length > 0) {
+                    const summary = syncResult.appliedList.map(m => `${m.name} (-${m.amount} ${m.unit})`).join(', ');
+                    showToast(`✅ ${statusLabel} "${o.customerName}" — Đã trừ kho: ${summary}`);
+                } else {
+                    showToast(`Đã chuyển "${o.customerName}" sang ${statusLabel}. (Chưa khớp nguyên liệu trong Kho để trừ)`, 'info');
+                }
+            } else if (syncResult && syncResult.action === 'restored' && syncResult.restoredList.length > 0) {
+                const summary = syncResult.restoredList.map(m => `${m.name} (+${m.amount} ${m.unit})`).join(', ');
+                showToast(`↩️ Đã chuyển về ${statusLabel} & hoàn trả kho: ${summary}`, 'info');
+            } else {
+                showToast(`Đã chuyển trạng thái đơn "${o.customerName}" sang: ${statusLabel}`);
+            }
         }
 
         function toggleOrderPaymentStatus(orderId) {
@@ -2153,11 +2109,17 @@
         function deleteOrder(orderId) {
             const o = appState.orders.find(item => item.id === orderId);
             if (!o) return;
-            openConfirmModal('Xóa đơn hàng', `Bạn chắc chắn muốn xóa đơn của khách "${o.customerName}" (${formatVND(o.totalAmount)})?`, () => {
+            openConfirmModal('Xóa đơn hàng', `Bạn chắc chắn muốn xóa đơn của khách "${o.customerName}" (${formatVND(o.totalAmount)})?${o.inventoryDeducted ? ' Nguyên liệu đã trừ của đơn này sẽ được hoàn trả lại kho.' : ''}`, () => {
+                if (o.inventoryDeducted) {
+                    o.status = 'pending';
+                    syncOrderInventoryDeduction(o);
+                }
                 appState.orders = appState.orders.filter(item => item.id !== orderId);
                 saveAppState();
                 refreshAllOrderDashboard();
-                showToast('Đã xóa đơn hàng.');
+                updateInventoryAlertBadge();
+                if (currentMainView === 'inventory') renderInventoryView();
+                showToast(o.inventoryDeducted ? 'Đã xóa đơn hàng & hoàn trả nguyên liệu vào kho.' : 'Đã xóa đơn hàng.');
             });
         }
 
@@ -2236,7 +2198,6 @@
             document.getElementById('order-modal-title').textContent = o ? 'Sửa Thông Tin Đơn Hàng' : 'Lên Đơn Hàng Mới';
             document.getElementById('order-id').value = o ? o.id : '';
 
-            // Đổ danh sách khách sỉ vào dropdown
             const clientSelect = document.getElementById('order-client-id');
             clientSelect.innerHTML = `<option value="">-- Chọn khách sỉ --</option>` +
                 appState.clients.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
@@ -2392,6 +2353,7 @@
             const shippingFee = Math.max(0, Number(document.getElementById('order-shipping-fee').value || 0));
             const discount = Math.max(0, Number(document.getElementById('order-discount').value || 0));
             const totalAmount = recalculateOrderTotal();
+            const existingOrder = id ? appState.orders.find(item => item.id === id) : null;
 
             const orderObj = {
                 id: id || generateId('ord'),
@@ -2408,8 +2370,12 @@
                 totalAmount,
                 status: document.getElementById('order-status').value,
                 paymentStatus: document.getElementById('order-payment-status').value,
-                note: document.getElementById('order-note').value.trim()
+                note: document.getElementById('order-note').value.trim(),
+                inventoryDeducted: existingOrder ? Boolean(existingOrder.inventoryDeducted) : false,
+                deductedMaterials: existingOrder && Array.isArray(existingOrder.deductedMaterials) ? existingOrder.deductedMaterials : []
             };
+
+            const syncResult = syncOrderInventoryDeduction(orderObj, true);
 
             if (id) {
                 const idx = appState.orders.findIndex(item => item.id === id);
@@ -2421,20 +2387,29 @@
             saveAppState();
             closeOrderModal();
             refreshAllOrderDashboard();
-            showToast(id ? 'Đã cập nhật đơn hàng!' : 'Đã lên đơn hàng mới thành công!');
+            updateInventoryAlertBadge();
+            if (currentMainView === 'inventory') renderInventoryView();
+
+            if (syncResult && syncResult.action === 'deducted' && syncResult.appliedList.length > 0) {
+                const summary = syncResult.appliedList.map(m => `${m.name} (-${m.amount} ${m.unit})`).join(', ');
+                showToast(`Đã lưu đơn & tự động trừ kho: ${summary}`);
+            } else {
+                showToast(id ? 'Đã cập nhật đơn hàng!' : 'Đã lên đơn hàng mới thành công!');
+            }
         }
 
         // =========================================================================
-        // 7. MODAL BẢNG TỔNG HỢP SẢN LƯỢNG, IN PHIẾU & MÃ QR VIETQR
+        // 7. MODAL TỔNG HỢP SẢN LƯỢNG, IN PHIẾU & VIETQR
         // =========================================================================
-        function openDailySheetModal(offset = 0) {
-            dailySheetDateOffset = offset;
+        function openDailySheetModal(offsetOverride = null) {
+            if (offsetOverride !== null) {
+                dailySheetDateOffset = offsetOverride;
+            }
             document.getElementById('btn-sheet-today').classList.remove('hidden');
             document.getElementById('btn-sheet-tomorrow').classList.remove('hidden');
             document.getElementById('btn-sheet-copy').classList.remove('hidden');
-            setDailySheetDateOffset(offset);
+            setDailySheetDateOffset(dailySheetDateOffset);
             document.getElementById('daily-sheet-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
         }
 
         function closeDailySheetModal() {
@@ -2443,84 +2418,87 @@
 
         function setDailySheetDateOffset(offset) {
             dailySheetDateOffset = offset;
-            const targetDate = getLocalDateString(offset);
-            const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
-            const label = offset === 0 ? 'HÔM NAY' : 'NGÀY MAI';
-
-            const btnToday = document.getElementById('btn-sheet-today');
-            const btnTomorrow = document.getElementById('btn-sheet-tomorrow');
-            btnToday.className = offset === 0
+            const todayBtn = document.getElementById('btn-sheet-today');
+            const tomorrowBtn = document.getElementById('btn-sheet-tomorrow');
+            todayBtn.className = offset === 0
                 ? 'px-2.5 py-1.5 rounded-xl bg-leaf-800 text-white text-xs font-bold'
                 : 'px-2.5 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold';
-            btnTomorrow.className = offset === 1
+            tomorrowBtn.className = offset === 1
                 ? 'px-2.5 py-1.5 rounded-xl bg-gac-600 text-white text-xs font-bold'
                 : 'px-2.5 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold';
+            renderDailySheetContent();
+        }
 
-            document.getElementById('daily-sheet-title').textContent = `BÁO CÁO SẢN LƯỢNG BÁNH ${label}`;
-            document.getElementById('daily-sheet-subtitle').textContent = `Ngày giao: ${formatDateVN(targetDate)} • Tổng cộng ${dayOrders.length} đơn hàng`;
+        function renderDailySheetContent() {
+            const targetDate = getLocalDateString(dailySheetDateOffset);
+            const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
+            const label = dailySheetDateOffset === 1 ? 'Báo Sản Lượng Ngày Mai' : 'Bảng Tổng Hợp Sản Lượng Hôm Nay';
 
-            const productStats = {};
+            document.getElementById('daily-sheet-title').textContent = `${label} (${formatDateVN(targetDate)})`;
+            document.getElementById('daily-sheet-subtitle').textContent = `Tổng số: ${dayOrders.length} đơn hàng`;
+
+            const totals = {};
             appState.products.forEach(p => {
-                productStats[p.id] = { id: p.id, name: p.name, unit: p.unit || 'chiếc', total: 0, retail: 0, wholesale: 0 };
+                totals[p.id] = { name: p.name, unit: p.unit || 'chiếc', qty: 0 };
             });
-
             let totalRevenue = 0;
             dayOrders.forEach(o => {
                 totalRevenue += Number(o.totalAmount || 0);
                 (o.items || []).forEach(it => {
-                    if (!productStats[it.productId]) {
-                        productStats[it.productId] = { id: it.productId, name: it.name, unit: 'chiếc', total: 0, retail: 0, wholesale: 0 };
-                    }
-                    const q = Number(it.quantity || 0);
-                    productStats[it.productId].total += q;
-                    if (o.customerType === 'wholesale') productStats[it.productId].wholesale += q;
-                    else productStats[it.productId].retail += q;
+                    if (!totals[it.productId]) totals[it.productId] = { name: it.name, unit: 'chiếc', qty: 0 };
+                    totals[it.productId].qty += Number(it.quantity || 0);
                 });
             });
 
-            const rows = Object.values(productStats);
-            const soaking = calculateSoakingFromProductMap(
-                rows.reduce((acc, r) => {
-                    acc[r.id] = { id: r.id, qty: r.total };
-                    return acc;
-                }, {})
-            );
+            const contentEl = document.getElementById('daily-sheet-content');
+            const prodItems = Object.values(totals);
+            contentEl.innerHTML = `
+                <div class="bg-cream-50 p-3.5 rounded-2xl border border-cream-200 space-y-2">
+                    <div class="text-xs font-extrabold text-leaf-900 uppercase">1. Tổng số lượng bánh cần chuẩn bị</div>
+                    ${prodItems.length > 0 ? `
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            ${prodItems.map(it => `
+                                <div class="bg-white p-2.5 rounded-xl border border-stone-200 flex items-center justify-between">
+                                    <span class="text-xs font-bold text-stone-800">${escapeHTML(it.name)}</span>
+                                    <span class="text-sm font-extrabold text-gac-700">${it.qty} ${escapeHTML(it.unit)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<div class="text-xs text-stone-500">Chưa có danh mục loại bánh.</div>`}
+                </div>
 
-            document.getElementById('daily-sheet-content').innerHTML = `
-                <table class="w-full text-left border-collapse border border-stone-300 text-xs">
-                    <thead class="bg-stone-100">
-                        <tr>
-                            <th class="p-2.5 border border-stone-300 font-bold">Loại bánh</th>
-                            <th class="p-2.5 border border-stone-300 font-bold text-center">Khách lẻ</th>
-                            <th class="p-2.5 border border-stone-300 font-bold text-center">Khách sỉ</th>
-                            <th class="p-2.5 border border-stone-300 font-bold text-right">Tổng cần làm</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${rows.length > 0 ? rows.map(r => `
-                            <tr>
-                                <td class="p-2.5 border border-stone-300 font-bold">${escapeHTML(r.name)}</td>
-                                <td class="p-2.5 border border-stone-300 text-center">${r.retail}</td>
-                                <td class="p-2.5 border border-stone-300 text-center">${r.wholesale}</td>
-                                <td class="p-2.5 border border-stone-300 text-right font-extrabold text-leaf-900">${r.total} ${escapeHTML(r.unit)}</td>
-                            </tr>
-                        `).join('') : `<tr><td colspan="4" class="p-4 text-center text-stone-500">Chưa có danh mục loại bánh.</td></tr>`}
-                    </tbody>
-                </table>
-
-                <div class="grid grid-cols-3 gap-2 text-center bg-cream-50 p-3 rounded-2xl border border-cream-200 text-xs">
-                    <div>
-                        <div class="text-stone-500 font-semibold">Gạo nếp dự kiến</div>
-                        <div class="text-sm font-extrabold text-leaf-900 mt-0.5">${(soaking.totalRiceGram / 1000).toFixed(2)} kg</div>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-stone-900 uppercase">2. Danh sách chi tiết từng đơn (${dayOrders.length} đơn)</span>
+                        <span class="text-xs font-extrabold text-leaf-800">Tổng tiền: ${formatVND(totalRevenue)}</span>
                     </div>
-                    <div>
-                        <div class="text-stone-500 font-semibold">Đỗ xanh dự kiến</div>
-                        <div class="text-sm font-extrabold text-amber-700 mt-0.5">${(soaking.totalBeanGram / 1000).toFixed(2)} kg</div>
-                    </div>
-                    <div>
-                        <div class="text-stone-500 font-semibold">Doanh thu dự kiến</div>
-                        <div class="text-sm font-extrabold text-gac-700 mt-0.5">${formatVND(totalRevenue)}</div>
-                    </div>
+                    ${dayOrders.length > 0 ? `
+                        <div class="border border-stone-200 rounded-2xl overflow-hidden">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-stone-100 text-stone-700">
+                                    <tr>
+                                        <th class="p-2.5 font-bold">Giờ</th>
+                                        <th class="p-2.5 font-bold">Khách hàng</th>
+                                        <th class="p-2.5 font-bold">Bánh đặt</th>
+                                        <th class="p-2.5 font-bold text-right">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-stone-200">
+                                    ${dayOrders.map(o => `
+                                        <tr>
+                                            <td class="p-2.5 font-bold whitespace-nowrap">${escapeHTML(o.deliveryTime || '08:00')}</td>
+                                            <td class="p-2.5">
+                                                <div class="font-bold text-stone-900">${escapeHTML(o.customerName)}</div>
+                                                ${o.address ? `<div class="text-[11px] text-stone-500">${escapeHTML(o.address)}</div>` : ''}
+                                            </td>
+                                            <td class="p-2.5">${(o.items || []).map(it => `${escapeHTML(it.name)} (x${it.quantity})`).join(', ')}</td>
+                                            <td class="p-2.5 text-right font-extrabold">${formatVND(o.totalAmount)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : `<div class="p-4 text-center text-xs text-stone-500 bg-stone-50 rounded-2xl">Chưa có đơn hàng nào cho ngày này.</div>`}
                 </div>
             `;
         }
@@ -2528,8 +2506,10 @@
         function copyDailySheetText() {
             const targetDate = getLocalDateString(dailySheetDateOffset);
             const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
-            const label = dailySheetDateOffset === 0 ? 'HÔM NAY' : 'NGÀY MAI';
-            const text = buildProductionSummaryTextForOrders(dayOrders, `BÁO SẢN LƯỢNG BÁNH ${label} (${formatDateVN(targetDate)})`);
+            const label = dailySheetDateOffset === 1
+                ? `BÁO SẢN LƯỢNG BÁNH NGÀY MAI (${formatDateVN(targetDate)})`
+                : `TỔNG HỢP SẢN LƯỢNG BÁNH HÔM NAY (${formatDateVN(targetDate)})`;
+            const text = buildProductionSummaryTextForOrders(dayOrders, label);
             copyTextToClipboard(text, 'Đã copy báo cáo sản lượng!');
         }
 
@@ -2540,48 +2520,48 @@
         function printSingleOrderReceipt(orderId) {
             const o = appState.orders.find(item => item.id === orderId);
             if (!o) return;
+            document.getElementById('daily-sheet-title').textContent = 'PHIẾU GIAO HÀNG - BÁNH DÀY GẤM THẢO';
+            document.getElementById('daily-sheet-subtitle').textContent = `Ngày giao: ${formatDateVN(o.deliveryDate)} • Giờ: ${o.deliveryTime || '08:00'}`;
             document.getElementById('btn-sheet-today').classList.add('hidden');
             document.getElementById('btn-sheet-tomorrow').classList.add('hidden');
             document.getElementById('btn-sheet-copy').classList.add('hidden');
-            document.getElementById('daily-sheet-title').textContent = 'PHIẾU GIAO HÀNG - BÁNH DÀY GẤM THẢO';
-            document.getElementById('daily-sheet-subtitle').textContent = `Ngày giao: ${formatDateVN(o.deliveryDate)} • Giờ hẹn: ${o.deliveryTime || '08:00'}`;
 
             document.getElementById('daily-sheet-content').innerHTML = `
-                <div class="space-y-3 text-xs sm:text-sm">
-                    <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-1">
-                        <div><strong>Khách hàng:</strong> ${escapeHTML(o.customerName)}</div>
-                        ${o.customerPhone ? `<div><strong>Điện thoại:</strong> ${escapeHTML(o.customerPhone)}</div>` : ''}
-                        ${o.address ? `<div><strong>Địa chỉ:</strong> ${escapeHTML(o.address)}</div>` : ''}
-                        ${o.note ? `<div><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</div>` : ''}
+                <div class="space-y-3 text-xs border border-stone-300 rounded-2xl p-4">
+                    <div class="grid grid-cols-2 gap-2 pb-2 border-b border-stone-200">
+                        <div><span class="text-stone-500">Khách hàng:</span> <strong class="text-sm">${escapeHTML(o.customerName)}</strong></div>
+                        <div><span class="text-stone-500">SĐT:</span> <strong>${escapeHTML(o.customerPhone || '---')}</strong></div>
+                        <div class="col-span-2"><span class="text-stone-500">Địa chỉ:</span> <strong>${escapeHTML(o.address || '---')}</strong></div>
                     </div>
-                    <table class="w-full border-collapse border border-stone-300">
-                        <thead class="bg-stone-100">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="border-b border-stone-300 text-stone-600">
                             <tr>
-                                <th class="p-2 border border-stone-300 text-left">Loại bánh</th>
-                                <th class="p-2 border border-stone-300 text-center">SL</th>
-                                <th class="p-2 border border-stone-300 text-right">Đơn giá</th>
-                                <th class="p-2 border border-stone-300 text-right">Thành tiền</th>
+                                <th class="py-1.5">Tên bánh</th>
+                                <th class="py-1.5 text-center">SL</th>
+                                <th class="py-1.5 text-right">Đơn giá</th>
+                                <th class="py-1.5 text-right">Thành tiền</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="divide-y divide-stone-200">
                             ${(o.items || []).map(it => `
                                 <tr>
-                                    <td class="p-2 border border-stone-300 font-semibold">${escapeHTML(it.name)}</td>
-                                    <td class="p-2 border border-stone-300 text-center font-bold">${it.quantity}</td>
-                                    <td class="p-2 border border-stone-300 text-right">${formatVND(it.unitPrice)}</td>
-                                    <td class="p-2 border border-stone-300 text-right font-bold">${formatVND(Number(it.quantity) * Number(it.unitPrice))}</td>
+                                    <td class="py-2 font-bold">${escapeHTML(it.name)}</td>
+                                    <td class="py-2 text-center font-extrabold">${it.quantity}</td>
+                                    <td class="py-2 text-right">${formatVND(it.unitPrice)}</td>
+                                    <td class="py-2 text-right font-bold">${formatVND(Number(it.quantity) * Number(it.unitPrice))}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
                     </table>
-                    <div class="text-right space-y-1 text-xs">
-                        ${Number(o.shippingFee || 0) > 0 ? `<div>Phí giao hàng: <strong>+${formatVND(o.shippingFee)}</strong></div>` : ''}
+                    <div class="pt-2 border-t border-stone-300 space-y-1 text-right">
+                        ${Number(o.shippingFee || 0) > 0 ? `<div>Phí ship: <strong>+${formatVND(o.shippingFee)}</strong></div>` : ''}
                         ${Number(o.discount || 0) > 0 ? `<div>Giảm giá: <strong>-${formatVND(o.discount)}</strong></div>` : ''}
-                        <div class="text-base font-extrabold text-gac-700 pt-1">TỔNG CỘNG: ${formatVND(o.totalAmount)}</div>
-                        <div class="font-bold ${o.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-rose-600'}">
-                            ${o.paymentStatus === 'paid' ? '✓ ĐÃ THANH TOÁN' : 'THANH TOÁN KHI NHẬN HÀNG'}
+                        <div class="text-base font-extrabold text-stone-900">TỔNG THANH TOÁN: ${formatVND(o.totalAmount)}</div>
+                        <div class="font-bold ${o.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-rose-700'}">
+                            Trạng thái: ${o.paymentStatus === 'paid' ? 'ĐÃ THANH TOÁN' : 'THU TIỀN KHI GIAO HÀNG (COD)'}
                         </div>
                     </div>
+                    ${o.note ? `<div class="p-2 rounded-xl bg-stone-100 text-stone-800"><strong>Ghi chú:</strong> ${escapeHTML(o.note)}</div>` : ''}
                 </div>
             `;
             document.getElementById('daily-sheet-modal').classList.remove('hidden');
@@ -2598,25 +2578,24 @@
                 body.innerHTML = `
                     <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2">
                         <div class="font-bold">Chưa cài đặt số tài khoản ngân hàng!</div>
-                        <p>Hãy vào mục <strong>Cài đặt & Đồng bộ</strong> để nhập số tài khoản nhận tiền VietQR.</p>
+                        <p>Vào mục <strong>Cài đặt & Đồng bộ</strong> để nhập số tài khoản nhận tiền VietQR.</p>
                         <button type="button" onclick="closeQrModal(); openSettingsModal();" class="px-3.5 py-2 rounded-xl bg-leaf-800 text-white font-bold">Mở Cài đặt ngay</button>
                     </div>
                 `;
             } else {
-                const addInfo = encodeURIComponent(`Banh Day ${o.customerName}`);
+                const addInfo = encodeURIComponent(`Thanh toan banh day ${o.customerName}`);
                 const accName = encodeURIComponent(bank.accountName || '');
                 const qrUrl = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNo}-compact2.png?amount=${Math.round(o.totalAmount)}&addInfo=${addInfo}&accountName=${accName}`;
                 body.innerHTML = `
-                    <div class="text-xs font-bold text-stone-600">Khách hàng: <span class="text-stone-900">${escapeHTML(o.customerName)}</span></div>
-                    <div class="text-lg font-extrabold text-gac-600">${formatVND(o.totalAmount)}</div>
-                    <div class="bg-stone-50 p-2 rounded-2xl border border-stone-200 flex justify-center">
-                        <img src="${qrUrl}" alt="VietQR" class="max-h-64 rounded-xl" onerror="this.src='https://placehold.co/260x260/f7f3eb/14532d?text=Loi+Tai+QR'">
+                    <img src="${qrUrl}" alt="VietQR" class="w-56 h-auto mx-auto rounded-2xl border border-stone-200 shadow-xs" onerror="this.alt='Không tải được ảnh QR, kiểm tra lại STK'">
+                    <div class="text-xs space-y-0.5">
+                        <div class="font-extrabold text-stone-900 text-sm">${formatVND(o.totalAmount)}</div>
+                        <div class="font-bold text-leaf-800">${escapeHTML(bank.bankId)} - ${escapeHTML(bank.accountNo)}</div>
+                        <div class="text-stone-500">${escapeHTML(bank.accountName || '')}</div>
                     </div>
-                    <div class="text-[11px] text-stone-500">${escapeHTML(bank.bankId)} • STK: <strong>${escapeHTML(bank.accountNo)}</strong></div>
                 `;
             }
             document.getElementById('qr-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
         }
 
         function closeQrModal() {
@@ -2624,217 +2603,55 @@
         }
 
         // =========================================================================
-        // 8. PHÂN HỆ 2: TÍNH TỶ LỆ NGÂM GẠO NẾP, ĐỖ XANH & GẤC
-        // =========================================================================
-        function getProductRecipeRatio(productId) {
-            if (!appState.recipeRatios) appState.recipeRatios = {};
-            if (!appState.recipeRatios[productId]) {
-                appState.recipeRatios[productId] = { riceGram: 120, beanGram: 40, gacGram: 0 };
-            }
-            return appState.recipeRatios[productId];
-        }
-
-        function calculateSoakingFromProductMap(productQtyMap) {
-            let totalRiceGram = 0;
-            let totalBeanGram = 0;
-            let totalGacGram = 0;
-            let totalUnits = 0;
-
-            Object.values(productQtyMap).forEach(entry => {
-                const qty = Number(entry.qty || 0);
-                if (qty <= 0) return;
-                totalUnits += qty;
-                const ratio = getProductRecipeRatio(entry.id);
-                totalRiceGram += qty * Number(ratio.riceGram || 0);
-                totalBeanGram += qty * Number(ratio.beanGram || 0);
-                totalGacGram += qty * Number(ratio.gacGram || 0);
-            });
-
-            return { totalRiceGram, totalBeanGram, totalGacGram, totalUnits };
-        }
-
-        function setCalcSourceMode(mode) {
-            currentCalcSourceMode = mode;
-            const modes = ['tomorrow', 'today', 'custom', 'manual'];
-            modes.forEach(m => {
-                const btn = document.getElementById(`calc-mode-${m}`);
-                if (!btn) return;
-                btn.className = m === mode
-                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-leaf-800 text-white whitespace-nowrap'
-                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 whitespace-nowrap';
-            });
-
-            const customDateEl = document.getElementById('calc-custom-date');
-            if (customDateEl) {
-                if (mode === 'custom') {
-                    customDateEl.classList.remove('hidden');
-                    if (!customDateEl.value) customDateEl.value = getLocalDateString(1);
-                } else {
-                    customDateEl.classList.add('hidden');
-                }
-            }
-            renderCalculatorView();
-        }
-
-        function updateManualCalcQty(productId, val) {
-            manualCalcQuantities[productId] = Math.max(0, Number(val || 0));
-            renderCalculatorView();
-        }
-
-        function updateRecipeRatioField(productId, field, val) {
-            const ratio = getProductRecipeRatio(productId);
-            ratio[field] = Math.max(0, Number(val || 0));
-            renderCalculatorView();
-        }
-
-        function saveRecipeRatios() {
-            saveAppState();
-            showToast('Đã lưu định mức tỷ lệ ngâm gạo, đỗ & gấc!');
-        }
-
-        function renderCalculatorView() {
-            const tbody = document.getElementById('calc-breakdown-tbody');
-            if (!tbody) return;
-
-            const qtyByProduct = {};
-            appState.products.forEach(p => {
-                qtyByProduct[p.id] = { id: p.id, name: p.name, unit: p.unit || 'chiếc', qty: 0 };
-            });
-
-            let scopeDesc = '';
-            if (currentCalcSourceMode === 'manual') {
-                scopeDesc = 'Tính nhẩm theo số lượng tự nhập';
-                appState.products.forEach(p => {
-                    qtyByProduct[p.id].qty = Number(manualCalcQuantities[p.id] || 0);
-                });
-            } else {
-                const targetDate = currentCalcSourceMode === 'tomorrow'
-                    ? getLocalDateString(1)
-                    : currentCalcSourceMode === 'today'
-                        ? getLocalDateString(0)
-                        : (document.getElementById('calc-custom-date')?.value || getLocalDateString(1));
-
-                const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
-                scopeDesc = `${currentCalcSourceMode === 'tomorrow' ? 'Đơn ngày mai' : currentCalcSourceMode === 'today' ? 'Đơn hôm nay' : 'Đơn ngày'} (${formatDateVN(targetDate)}) • ${dayOrders.length} đơn`;
-
-                dayOrders.forEach(o => {
-                    (o.items || []).forEach(it => {
-                        if (qtyByProduct[it.productId]) {
-                            qtyByProduct[it.productId].qty += Number(it.quantity || 0);
-                        }
-                    });
-                });
-            }
-
-            const totals = calculateSoakingFromProductMap(qtyByProduct);
-            const riceKg = totals.totalRiceGram / 1000;
-            const beanKg = totals.totalBeanGram / 1000;
-            const gacKg = totals.totalGacGram / 1000;
-
-            document.getElementById('calc-total-rice').textContent = `${riceKg.toFixed(2)} kg`;
-            document.getElementById('calc-rice-note').textContent = riceKg > 0 ? `Tương đương ${Math.round(totals.totalRiceGram).toLocaleString('vi-VN')}g gạo nếp` : 'Ngâm 6–8 tiếng trước khi đồ';
-            document.getElementById('calc-total-bean').textContent = `${beanKg.toFixed(2)} kg`;
-            tbody.innerHTML = appState.products.length > 0 ? appState.products.map(p => {
-                const qty = qtyByProduct[p.id]?.qty || 0;
-                const ratio = getProductRecipeRatio(p.id);
-                const rowRiceKg = (qty * Number(ratio.riceGram || 0)) / 1000;
-                const rowBeanKg = (qty * Number(ratio.beanGram || 0)) / 1000;
-
-                return `
-                    <tr class="hover:bg-cream-50">
-                        <td class="p-3 font-bold text-stone-900">${escapeHTML(p.name)} <span class="text-[11px] font-normal text-stone-400">(${escapeHTML(p.unit || 'chiếc')})</span></td>
-                        <td class="p-3 text-center">
-                            ${currentCalcSourceMode === 'manual'
-                                ? `<input type="number" min="0" value="${qty}" oninput="updateManualCalcQty('${p.id}', this.value)" class="w-20 px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-extrabold text-center outline-none">`
-                                : `<span class="inline-block px-2.5 py-1 rounded-lg ${qty > 0 ? 'bg-leaf-100 text-leaf-900 font-extrabold' : 'bg-stone-100 text-stone-400 font-bold'}">${qty}</span>`}
-                        </td>
-                        <td class="p-3 text-center">
-                            <input type="number" min="0" step="5" value="${ratio.riceGram}" onchange="updateRecipeRatioField('${p.id}', 'riceGram', this.value)" class="w-20 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-center outline-none focus:border-leaf-700">
-                        </td>
-                        <td class="p-3 text-center">
-                            <input type="number" min="0" step="5" value="${ratio.beanGram}" onchange="updateRecipeRatioField('${p.id}', 'beanGram', this.value)" class="w-20 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-center outline-none focus:border-leaf-700">
-                        </td>
-                        <td class="p-3 text-center">
-                            <input type="number" min="0" step="5" value="${ratio.gacGram}" onchange="updateRecipeRatioField('${p.id}', 'gacGram', this.value)" class="w-20 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-center outline-none focus:border-leaf-700">
-                        </td>
-                        <td class="p-3 text-right font-bold text-stone-800 whitespace-nowrap">
-                            ${qty > 0 ? `Gạo: <span class="text-leaf-800">${rowRiceKg.toFixed(2)}kg</span> • Đỗ: <span class="text-amber-700">${rowBeanKg.toFixed(2)}kg</span>` : '<span class="text-stone-400 font-normal">0 kg</span>'}
-                        </td>
-                    </tr>
-                `;
-            }).join('') : `
-                <tr>
-                    <td colspan="6" class="p-6 text-center text-xs text-stone-500">
-                        Chưa có loại bánh nào. Bấm <button type="button" onclick="openSettingsModal()" class="text-leaf-800 font-bold underline">Cài đặt & Đồng bộ</button> để thêm loại bánh và định mức ngâm gạo đỗ.
-                    </td>
-                </tr>
-            `;
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function copySoakingReportText() {
-            const desc = document.getElementById('calc-scope-desc')?.textContent || '';
-            const rice = document.getElementById('calc-total-rice')?.textContent || '0 kg';
-            const bean = document.getElementById('calc-total-bean')?.textContent || '0 kg';
-            const gac = document.getElementById('calc-total-gac')?.textContent || '0 kg';
-            const units = document.getElementById('calc-total-units')?.textContent || '0 sp';
-
-            const lines = [
-                `🌾 PHIẾU TÍNH NGÂM GẠO & ĐỖ - BÁNH DÀY GẤM THẢO`,
-                `Phạm vi: ${desc} (Tổng ${units})`,
-                `-------------------------`,
-                `• Gạo nếp cần ngâm: ${rice}`,
-                `• Đỗ xanh cần ngâm: ${bean}`,
-                `• Ruột gấc tươi: ${gac}`
-            ];
-            copyTextToClipboard(lines.join('\n'), 'Đã copy phiếu tính ngâm gạo đỗ!');
-        }
-
-        // =========================================================================
-        // 9. PHÂN HỆ 3: KHÁCH SỈ & CÔNG NỢ
+        // 8. PHÂN HỆ 3: KHÁCH SỈ & CÔNG NỢ
         // =========================================================================
         function renderWholesaleView() {
-            const monthStr = document.getElementById('wholesale-month-picker')?.value || getCurrentMonthString();
             const grid = document.getElementById('wholesale-clients-grid');
             if (!grid) return;
 
-            let monthRevenueAll = 0;
-            let totalDebtAll = 0;
+            const monthVal = document.getElementById('wholesale-month-picker')?.value || getCurrentMonthString();
+            const wsOrders = appState.orders.filter(o => o.customerType === 'wholesale');
 
-            appState.orders.forEach(o => {
-                if (o.customerType === 'wholesale') {
-                    if ((o.deliveryDate || '').startsWith(monthStr)) {
-                        monthRevenueAll += Number(o.totalAmount || 0);
-                    }
-                    if (o.paymentStatus !== 'paid') {
-                        totalDebtAll += Number(o.totalAmount || 0);
-                    }
+            let monthRevenue = 0;
+            let totalDebtAllTime = 0;
+
+            wsOrders.forEach(o => {
+                if (String(o.deliveryDate || '').startsWith(monthVal)) {
+                    monthRevenue += Number(o.totalAmount || 0);
+                }
+                if (o.paymentStatus !== 'paid') {
+                    totalDebtAllTime += Number(o.totalAmount || 0);
                 }
             });
 
             document.getElementById('ws-total-clients').textContent = appState.clients.length;
-            document.getElementById('ws-month-revenue').textContent = formatVND(monthRevenueAll);
-            document.getElementById('ws-total-debt').textContent = formatVND(totalDebtAll);
+            document.getElementById('ws-month-revenue').textContent = formatVND(monthRevenue);
+            document.getElementById('ws-total-debt').textContent = formatVND(totalDebtAllTime);
 
             if (appState.clients.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-stone-200 text-center text-xs text-stone-500">Chưa có khách sỉ nào. Bấm <strong>"Thêm khách sỉ"</strong> để tạo danh sách đại lý.</div>`;
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-8 rounded-2xl border border-stone-200 text-center space-y-2">
+                        <div class="text-sm font-bold text-stone-700">Chưa có khách sỉ / đại lý nào</div>
+                        <p class="text-xs text-stone-500">Bấm nút <strong>"Thêm khách sỉ"</strong> ở góc trên để quản lý công nợ khách sỉ.</p>
+                    </div>
+                `;
                 return;
             }
 
             grid.innerHTML = appState.clients.map(c => {
-                const clientOrders = appState.orders.filter(o => o.customerType === 'wholesale' && (o.clientId === c.id || o.customerName === c.name));
-                const monthOrders = clientOrders.filter(o => (o.deliveryDate || '').startsWith(monthStr));
-                const monthRev = monthOrders.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+                const clientOrders = wsOrders.filter(o => o.clientId === c.id || o.customerName.toLowerCase() === c.name.toLowerCase());
+                const monthClientRevenue = clientOrders
+                    .filter(o => String(o.deliveryDate || '').startsWith(monthVal))
+                    .reduce((s, o) => s + Number(o.totalAmount || 0), 0);
                 const unpaidOrders = clientOrders.filter(o => o.paymentStatus !== 'paid');
-                const debt = unpaidOrders.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+                const debtAmount = unpaidOrders.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
 
                 return `
-                    <div class="bg-white rounded-2xl border ${debt > 0 ? 'border-rose-200' : 'border-stone-200'} p-4 shadow-2xs space-y-3 flex flex-col justify-between">
-                        <div class="space-y-1.5">
+                    <div class="bg-white rounded-2xl border ${debtAmount > 0 ? 'border-rose-200' : 'border-stone-200'} p-4 shadow-2xs space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
-                                    <h3 class="text-sm sm:text-base font-extrabold text-stone-900">${escapeHTML(c.name)}</h3>
+                                    <h3 class="text-sm font-extrabold text-stone-900">${escapeHTML(c.name)}</h3>
                                     <div class="text-xs text-stone-500 mt-0.5">
                                         ${c.phone ? `📞 ${escapeHTML(c.phone)}` : ''} ${c.address ? `• 📍 ${escapeHTML(c.address)}` : ''}
                                     </div>
@@ -2844,29 +2661,23 @@
                                     <button type="button" onclick="deleteClient('${c.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                                 </div>
                             </div>
-                            ${c.note ? `<div class="text-xs text-stone-600 italic bg-stone-50 px-2.5 py-1 rounded-lg">${escapeHTML(c.note)}</div>` : ''}
-                            <div class="grid grid-cols-2 gap-2 pt-1.5">
-                                <div class="bg-leaf-50 p-2.5 rounded-xl border border-leaf-100">
-                                    <div class="text-[11px] font-semibold text-leaf-800">Doanh số tháng (${monthOrders.length} đơn)</div>
-                                    <div class="text-sm font-extrabold text-leaf-900 mt-0.5">${formatVND(monthRev)}</div>
+
+                            <div class="grid grid-cols-2 gap-2 bg-cream-50 p-2.5 rounded-xl border border-cream-200 text-xs">
+                                <div>
+                                    <span class="text-stone-500 block text-[11px]">Nhập tháng ${monthVal.split('-')[1] || ''}:</span>
+                                    <strong class="text-leaf-800 text-sm">${formatVND(monthClientRevenue)}</strong>
                                 </div>
-                                <div class="${debt > 0 ? 'bg-rose-50 border-rose-200' : 'bg-stone-50 border-stone-200'} p-2.5 rounded-xl border">
-                                    <div class="text-[11px] font-semibold ${debt > 0 ? 'text-rose-700' : 'text-stone-500'}">Đang nợ (${unpaidOrders.length} đơn)</div>
-                                    <div class="text-sm font-extrabold ${debt > 0 ? 'text-rose-600' : 'text-stone-700'} mt-0.5">${formatVND(debt)}</div>
+                                <div>
+                                    <span class="text-stone-500 block text-[11px]">Đang nợ (${unpaidOrders.length} đơn):</span>
+                                    <strong class="${debtAmount > 0 ? 'text-rose-600' : 'text-emerald-700'} text-sm">${formatVND(debtAmount)}</strong>
                                 </div>
                             </div>
+                            ${c.note ? `<div class="text-[11px] text-stone-500 italic">📝 ${escapeHTML(c.note)}</div>` : ''}
                         </div>
 
-                        <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
-                            <button type="button" onclick="openOrderModal(null, '${c.id}')" class="px-3 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold flex items-center gap-1">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                <span>Lên đơn sỉ</span>
-                            </button>
-                            ${debt > 0 ? `
-                                <button type="button" onclick="settleClientDebt('${c.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                                    Gạch nợ (${formatVND(debt)})
-                                </button>
-                            ` : '<span class="text-xs font-bold text-emerald-700">✓ Đã thanh toán hết</span>'}
+                        <div class="pt-2 border-t border-stone-100 flex items-center gap-2">
+                            <button type="button" onclick="openOrderModal(null, '${c.id}')" class="flex-1 px-3 py-2 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold">+ Lên đơn sỉ</button>
+                            ${debtAmount > 0 ? `<button type="button" onclick="settleClientDebt('${c.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Tất toán nợ</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -2875,34 +2686,14 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function settleClientDebt(clientId) {
-            const c = appState.clients.find(item => item.id === clientId);
-            if (!c) return;
-            openConfirmModal(
-                'Xác nhận gạch nợ khách sỉ',
-                `Đánh dấu tất cả đơn chưa thanh toán của "${c.name}" thành Đã thu tiền?`,
-                () => {
-                    appState.orders.forEach(o => {
-                        if (o.customerType === 'wholesale' && (o.clientId === c.id || o.customerName === c.name)) {
-                            o.paymentStatus = 'paid';
-                        }
-                    });
-                    saveAppState();
-                    renderWholesaleView();
-                    refreshAllOrderDashboard();
-                    showToast(`Đã gạch nợ toàn bộ cho ${c.name}!`);
-                }
-            );
-        }
-
         function openClientModal(clientId = null) {
             const c = clientId ? appState.clients.find(item => item.id === clientId) : null;
             document.getElementById('client-modal-title').textContent = c ? 'Sửa Thông Tin Khách Sỉ' : 'Thêm Khách Sỉ / Đại Lý';
             document.getElementById('client-id').value = c ? c.id : '';
             document.getElementById('client-name').value = c ? c.name : '';
-            document.getElementById('client-phone').value = c ? c.phone : '';
-            document.getElementById('client-address').value = c ? c.address : '';
-            document.getElementById('client-note').value = c ? c.note : '';
+            document.getElementById('client-phone').value = c ? (c.phone || '') : '';
+            document.getElementById('client-address').value = c ? (c.address || '') : '';
+            document.getElementById('client-note').value = c ? (c.note || '') : '';
             document.getElementById('client-modal').classList.remove('hidden');
         }
 
@@ -2928,119 +2719,125 @@
             }
             saveAppState();
             closeClientModal();
-            renderWholesaleView();
             refreshAllOrderDashboard();
+            renderWholesaleView();
             showToast('Đã lưu thông tin khách sỉ!');
         }
 
         function deleteClient(clientId) {
-            const c = appState.clients.find(item => item.id === clientId);
-            if (!c) return;
-            openConfirmModal('Xóa khách sỉ', `Xóa "${c.name}" khỏi danh sách đại lý?`, () => {
-                appState.clients = appState.clients.filter(item => item.id !== clientId);
+            openConfirmModal('Xóa khách sỉ', 'Xóa khách sỉ này khỏi danh bạ? (Các đơn hàng cũ vẫn được giữ nguyên)', () => {
+                appState.clients = appState.clients.filter(c => c.id !== clientId);
                 saveAppState();
-                renderWholesaleView();
                 refreshAllOrderDashboard();
+                renderWholesaleView();
                 showToast('Đã xóa khách sỉ.');
             });
         }
 
+        function settleClientDebt(clientId) {
+            const c = appState.clients.find(item => item.id === clientId);
+            if (!c) return;
+            openConfirmModal('Xác nhận tất toán công nợ', `Đánh dấu tất cả đơn chưa thanh toán của "${c.name}" là Đã thu đủ?`, () => {
+                appState.orders.forEach(o => {
+                    if (o.customerType === 'wholesale' && (o.clientId === c.id || o.customerName.toLowerCase() === c.name.toLowerCase())) {
+                        o.paymentStatus = 'paid';
+                    }
+                });
+                saveAppState();
+                refreshAllOrderDashboard();
+                renderWholesaleView();
+                showToast(`Đã tất toán công nợ cho "${c.name}"!`);
+            });
+        }
+
         // =========================================================================
-        // 10. PHÂN HỆ 4: THU CHI & LỜI LÃI
+        // 9. PHÂN HỆ 4: THU CHI & LỜI LÃI
         // =========================================================================
         function setFinanceScope(scope) {
             currentFinanceScope = scope;
             const dayBtn = document.getElementById('fin-scope-day');
             const monthBtn = document.getElementById('fin-scope-month');
-            const dayInput = document.getElementById('finance-date-picker');
-            const monthInput = document.getElementById('finance-month-picker');
+            const dayPicker = document.getElementById('finance-date-picker');
+            const monthPicker = document.getElementById('finance-month-picker');
 
             if (scope === 'day') {
                 dayBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-leaf-800 text-white';
                 monthBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-stone-600';
-                dayInput.classList.remove('hidden');
-                monthInput.classList.add('hidden');
+                dayPicker.classList.remove('hidden');
+                monthPicker.classList.add('hidden');
             } else {
                 monthBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-leaf-800 text-white';
                 dayBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-stone-600';
-                monthInput.classList.remove('hidden');
-                dayInput.classList.add('hidden');
+                monthPicker.classList.remove('hidden');
+                dayPicker.classList.add('hidden');
             }
             renderFinanceView();
         }
 
         function renderFinanceView() {
-            const dateVal = document.getElementById('finance-date-picker')?.value || getLocalDateString(0);
-            const monthVal = document.getElementById('finance-month-picker')?.value || getCurrentMonthString();
-            const prefix = currentFinanceScope === 'day' ? dateVal : monthVal;
+            const listEl = document.getElementById('finance-transactions-list');
+            if (!listEl) return;
 
-            document.getElementById('fin-list-label').textContent = currentFinanceScope === 'day' ? `Ngày ${formatDateVN(dateVal)}` : `Tháng ${monthVal}`;
+            const targetKey = currentFinanceScope === 'day'
+                ? (document.getElementById('finance-date-picker')?.value || getLocalDateString(0))
+                : (document.getElementById('finance-month-picker')?.value || getCurrentMonthString());
 
-            const paidOrdersInPeriod = appState.orders.filter(o => o.paymentStatus === 'paid' && (o.deliveryDate || '').startsWith(prefix));
-            const orderIncome = paidOrdersInPeriod.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+            const matchesScope = (dateStr) => {
+                if (!dateStr) return false;
+                return currentFinanceScope === 'day' ? dateStr === targetKey : dateStr.startsWith(targetKey);
+            };
 
-            const manualTxInPeriod = appState.transactions.filter(t => (t.date || '').startsWith(prefix));
-            const extraIncome = manualTxInPeriod.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const expenseList = manualTxInPeriod.filter(t => t.type === 'expense');
-            const totalExpense = expenseList.reduce((s, t) => s + Number(t.amount || 0), 0);
+            const paidOrdersInScope = appState.orders.filter(o => o.paymentStatus === 'paid' && matchesScope(o.deliveryDate));
+            const orderIncome = paidOrdersInScope.reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+
+            const scopedTxs = appState.transactions.filter(t => matchesScope(t.date));
+            const extraIncome = scopedTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const expenseTxs = scopedTxs.filter(t => t.type === 'expense');
+            const totalExpense = expenseTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
 
             const totalIncome = orderIncome + extraIncome;
             const netProfit = totalIncome - totalExpense;
             const margin = totalIncome > 0 ? Math.round((netProfit / totalIncome) * 100) : 0;
 
-            // Quỹ tiền mặt toàn thời gian
-            const initialFund = Number(appState.financeSettings?.initialBalance || 0);
             const allPaidOrders = appState.orders.filter(o => o.paymentStatus === 'paid').reduce((s, o) => s + Number(o.totalAmount || 0), 0);
             const allExtraInc = appState.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const allExpenses = appState.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const currentFund = initialFund + allPaidOrders + allExtraInc - allExpenses;
+            const allExp = appState.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const storeFund = Number(appState.financeSettings?.initialBalance || 0) + allPaidOrders + allExtraInc - allExp;
             const allUnpaid = appState.orders.filter(o => o.paymentStatus !== 'paid').reduce((s, o) => s + Number(o.totalAmount || 0), 0);
 
             document.getElementById('fin-total-income').textContent = formatVND(totalIncome);
-            document.getElementById('fin-income-breakdown').textContent = `Đơn bánh (${paidOrdersInPeriod.length}): ${formatVND(orderIncome)} • Thu khác: ${formatVND(extraIncome)}`;
+            document.getElementById('fin-income-breakdown').textContent = `Đơn bánh: ${formatVND(orderIncome)} • Thu khác: ${formatVND(extraIncome)}`;
             document.getElementById('fin-total-expense').textContent = formatVND(totalExpense);
-            document.getElementById('fin-expense-count').textContent = `${expenseList.length} khoản chi`;
+            document.getElementById('fin-expense-count').textContent = `${expenseTxs.length} khoản chi`;
             document.getElementById('fin-net-profit').textContent = formatVND(netProfit);
             document.getElementById('fin-net-profit').className = `text-xl sm:text-2xl font-extrabold mt-1 ${netProfit >= 0 ? 'text-leaf-800' : 'text-rose-600'}`;
             document.getElementById('fin-profit-margin').textContent = `Tỷ suất lợi nhuận: ${margin}%`;
-            document.getElementById('fin-store-fund').textContent = formatVND(currentFund);
+            document.getElementById('fin-store-fund').textContent = formatVND(storeFund);
             document.getElementById('fin-uncollected-note').textContent = `Khách đang nợ: ${formatVND(allUnpaid)}`;
+            document.getElementById('fin-list-label').textContent = currentFinanceScope === 'day' ? `Ngày ${formatDateVN(targetKey)}` : `Tháng ${targetKey}`;
 
-            const listEl = document.getElementById('finance-transactions-list');
-            const rows = [];
-
-            if (orderIncome > 0) {
-                rows.push(`
-                    <div class="p-3.5 flex items-center justify-between gap-2 bg-emerald-50/40">
-                        <div>
-                            <div class="text-xs font-extrabold text-emerald-900">Doanh thu bán bánh đã thu (${paidOrdersInPeriod.length} đơn)</div>
-                            <div class="text-[11px] text-stone-500">Tự động tổng hợp từ các đơn đã thanh toán</div>
+            listEl.innerHTML = scopedTxs.length > 0 ? scopedTxs.map(t => `
+                <div class="px-4 py-3 flex items-center justify-between gap-3 text-xs hover:bg-stone-50">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${t.type === 'income' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${t.type === 'income' ? 'THU NGOÀI' : 'CHI PHÍ'}
+                            </span>
+                            <span class="font-bold text-stone-900">${escapeHTML(t.note)}</span>
                         </div>
-                        <div class="text-sm font-extrabold text-emerald-700">+${formatVND(orderIncome)}</div>
+                        <div class="text-[11px] text-stone-500 mt-0.5">${formatDateVN(t.date)} • ${escapeHTML(t.category || '')}</div>
                     </div>
-                `);
-            }
-
-            manualTxInPeriod.forEach(t => {
-                const isInc = t.type === 'income';
-                rows.push(`
-                    <div class="p-3.5 flex items-center justify-between gap-2 hover:bg-stone-50">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escapeHTML(t.category)}</span>
-                                <span class="text-xs font-bold text-stone-900">${escapeHTML(t.note)}</span>
-                            </div>
-                            <div class="text-[11px] text-stone-400 mt-0.5">Ngày ${formatDateVN(t.date)}</div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-extrabold ${isInc ? 'text-emerald-700' : 'text-rose-600'}">${isInc ? '+' : '-'}${formatVND(t.amount)}</span>
-                            <button type="button" onclick="deleteTransaction('${t.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                        </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-sm font-extrabold ${t.type === 'income' ? 'text-emerald-700' : 'text-rose-600'}">
+                            ${t.type === 'income' ? '+' : '-'}${formatVND(t.amount)}
+                        </span>
+                        <button type="button" onclick="deleteTransaction('${t.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
                     </div>
-                `);
-            });
+                </div>
+            `).join('') : `<div class="p-6 text-center text-xs text-stone-400">Chưa có phiếu thu/chi ngoài đơn nào trong kỳ này.</div>`;
 
-            listEl.innerHTML = rows.length ? rows.join('') : `<div class="p-6 text-center text-xs text-stone-500">Chưa có giao dịch thu chi nào trong kỳ này.</div>`;
             if (window.lucide) lucide.createIcons();
         }
 
@@ -3059,7 +2856,7 @@
 
         function saveTransactionForm(e) {
             e.preventDefault();
-            const tx = {
+            const txObj = {
                 id: generateId('tx'),
                 type: document.getElementById('tx-type').value,
                 date: document.getElementById('tx-date').value,
@@ -3067,19 +2864,19 @@
                 amount: Number(document.getElementById('tx-amount').value || 0),
                 note: document.getElementById('tx-note').value.trim()
             };
-            appState.transactions.unshift(tx);
+            appState.transactions.unshift(txObj);
             saveAppState();
             closeTransactionModal();
             renderFinanceView();
-            showToast('Đã lưu phiếu thu chi!');
+            showToast('Đã lưu phiếu thu/chi!');
         }
 
         function deleteTransaction(txId) {
-            openConfirmModal('Xóa phiếu thu chi', 'Bạn chắc chắn muốn xóa khoản ghi nhận này?', () => {
+            openConfirmModal('Xóa phiếu thu/chi', 'Xóa giao dịch này khỏi sổ tài chính?', () => {
                 appState.transactions = appState.transactions.filter(t => t.id !== txId);
                 saveAppState();
                 renderFinanceView();
-                showToast('Đã xóa phiếu thu chi.');
+                showToast('Đã xóa phiếu thu/chi.');
             });
         }
 
@@ -3103,67 +2900,299 @@
         }
 
         // =========================================================================
-        // 11. PHÂN HỆ 5: KHO NGUYÊN LIỆU
+        // 10. PHÂN HỆ 5: KHO NGUYÊN LIỆU & TỰ ĐỘNG TRỪ KHO KHI LÀM XONG ĐƠN
         // =========================================================================
         function updateInventoryAlertBadge() {
-            const lowItems = appState.inventory.filter(it => Number(it.quantity) <= Number(it.minThreshold));
-            const badge = document.getElementById('nav-inventory-badge');
+            const lowItems = (appState.inventory || []).filter(item => Number(item.quantity) <= Number(item.minThreshold));
+            const navBadge = document.getElementById('nav-inventory-badge');
             const banner = document.getElementById('inventory-alert-banner');
-            const alertText = document.getElementById('inventory-alert-text');
+            const bannerText = document.getElementById('inventory-alert-text');
 
-            if (lowItems.length > 0) {
-                if (badge) {
-                    badge.textContent = lowItems.length;
-                    badge.classList.remove('hidden');
+            if (navBadge) {
+                if (lowItems.length > 0) {
+                    navBadge.textContent = lowItems.length;
+                    navBadge.classList.remove('hidden');
+                } else {
+                    navBadge.classList.add('hidden');
                 }
-                if (banner && alertText) {
-                    banner.classList.remove('hidden');
-                    alertText.textContent = `Các mục chạm mức tối thiểu: ${lowItems.map(i => `${i.name} (còn ${i.quantity} ${i.unit})`).join(', ')}`;
-                }
-            } else {
-                if (badge) badge.classList.add('hidden');
-                if (banner) banner.classList.add('hidden');
             }
+            if (banner && bannerText) {
+                if (lowItems.length > 0) {
+                    banner.classList.remove('hidden');
+                    bannerText.textContent = lowItems.map(i => `${i.name} (còn ${i.quantity} ${i.unit})`).join(' • ');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+        }
+
+        function getProductRecipeRatio(productId) {
+            if (!appState.recipeRatios) appState.recipeRatios = {};
+            if (!appState.recipeRatios[productId]) {
+                appState.recipeRatios[productId] = { riceGram: 120, beanGram: 40, gacGram: 0, extraInvId: '', extraQty: 0 };
+            }
+            if (typeof appState.recipeRatios[productId].extraInvId === 'undefined') {
+                appState.recipeRatios[productId].extraInvId = '';
+                appState.recipeRatios[productId].extraQty = 0;
+            }
+            return appState.recipeRatios[productId];
+        }
+
+        function resolveInventoryItemForBase(baseType) {
+            if (!appState.inventory || appState.inventory.length === 0) return null;
+            const mapping = appState.inventoryMapping || {};
+            const mappedId = mapping[`${baseType}InvId`];
+            if (mappedId) {
+                const found = appState.inventory.find(it => it.id === mappedId);
+                if (found) return found;
+            }
+            const keywords = baseType === 'rice'
+                ? ['gạo', 'nếp']
+                : baseType === 'bean'
+                    ? ['đỗ', 'đậu']
+                    : ['mứt bí', 'bí'];
+            return appState.inventory.find(it => {
+                const lower = String(it.name || '').toLowerCase();
+                return keywords.some(kw => lower.includes(kw));
+            }) || null;
+        }
+
+        function convertGramsToInventoryUnit(grams, invUnit) {
+            const u = String(invUnit || '').trim().toLowerCase();
+            if (u === 'g' || u === 'gram' || u === 'gr') {
+                return Number(grams);
+            }
+            return Number(grams) / 1000;
+        }
+
+        function addInventoryLogEntry(type, title, detail) {
+            if (!Array.isArray(appState.inventoryLogs)) appState.inventoryLogs = [];
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ${formatDateVN(getLocalDateString(0))}`;
+            appState.inventoryLogs.unshift({
+                id: generateId('log'),
+                type,
+                title,
+                detail,
+                time: timeStr
+            });
+            if (appState.inventoryLogs.length > 50) {
+                appState.inventoryLogs = appState.inventoryLogs.slice(0, 50);
+            }
+        }
+
+        function calculateOrderRequiredMaterials(order) {
+            const aggregated = {};
+            const addNeed = (invItem, qtyToDeduct) => {
+                if (!invItem || qtyToDeduct <= 0) return;
+                if (!aggregated[invItem.id]) {
+                    aggregated[invItem.id] = {
+                        invId: invItem.id,
+                        name: invItem.name,
+                        unit: invItem.unit,
+                        amount: 0
+                    };
+                }
+                aggregated[invItem.id].amount += qtyToDeduct;
+            };
+
+            const riceInv = resolveInventoryItemForBase('rice');
+            const beanInv = resolveInventoryItemForBase('bean');
+            const gacInv = resolveInventoryItemForBase('gac');
+
+            (order.items || []).forEach(it => {
+                const cakeQty = Number(it.quantity || 0);
+                if (cakeQty <= 0) return;
+                const ratio = getProductRecipeRatio(it.productId);
+
+                if (riceInv && Number(ratio.riceGram || 0) > 0) {
+                    addNeed(riceInv, convertGramsToInventoryUnit(cakeQty * Number(ratio.riceGram), riceInv.unit));
+                }
+                if (beanInv && Number(ratio.beanGram || 0) > 0) {
+                    addNeed(beanInv, convertGramsToInventoryUnit(cakeQty * Number(ratio.beanGram), beanInv.unit));
+                }
+                if (gacInv && Number(ratio.gacGram || 0) > 0) {
+                    addNeed(gacInv, convertGramsToInventoryUnit(cakeQty * Number(ratio.gacGram), gacInv.unit));
+                }
+                if (ratio.extraInvId && Number(ratio.extraQty || 0) > 0) {
+                    const extraInv = appState.inventory.find(x => x.id === ratio.extraInvId);
+                    if (extraInv) {
+                        addNeed(extraInv, cakeQty * Number(ratio.extraQty));
+                    }
+                }
+            });
+
+            return Object.values(aggregated).map(m => ({
+                ...m,
+                amount: Number(m.amount.toFixed(3))
+            })).filter(m => m.amount > 0);
+        }
+
+        function restoreOrderDeductedMaterials(order) {
+            const restoredList = [];
+            if (!order.inventoryDeducted || !Array.isArray(order.deductedMaterials)) {
+                order.inventoryDeducted = false;
+                order.deductedMaterials = [];
+                return restoredList;
+            }
+            order.deductedMaterials.forEach(mat => {
+                const invItem = appState.inventory.find(x => x.id === mat.invId);
+                const amt = Number(mat.amount || 0);
+                if (invItem && amt > 0) {
+                    invItem.quantity = Number((Number(invItem.quantity || 0) + amt).toFixed(3));
+                    restoredList.push({ invId: invItem.id, name: invItem.name, unit: invItem.unit, amount: amt });
+                }
+            });
+            order.inventoryDeducted = false;
+            order.deductedMaterials = [];
+            if (restoredList.length > 0) {
+                addInventoryLogEntry(
+                    'restore',
+                    `Hoàn trả kho từ đơn "${order.customerName}"`,
+                    restoredList.map(m => `+${m.amount} ${m.unit} ${m.name}`).join(', ')
+                );
+            }
+            return restoredList;
+        }
+
+        function syncOrderInventoryDeduction(order, forceReapply = false) {
+            const isCompleted = order.status === 'done' || order.status === 'delivered';
+
+            if (isCompleted && order.inventoryDeducted && forceReapply) {
+                restoreOrderDeductedMaterials(order);
+            }
+
+            if (isCompleted && !order.inventoryDeducted) {
+                const requiredList = calculateOrderRequiredMaterials(order);
+                const appliedList = [];
+
+                requiredList.forEach(mat => {
+                    const invItem = appState.inventory.find(x => x.id === mat.invId);
+                    if (!invItem) return;
+                    const currentStock = Number(invItem.quantity || 0);
+                    const actualDeduct = Number(Math.min(currentStock, mat.amount).toFixed(3));
+                    invItem.quantity = Number(Math.max(0, currentStock - actualDeduct).toFixed(3));
+                    if (actualDeduct > 0) {
+                        appliedList.push({
+                            invId: invItem.id,
+                            name: invItem.name,
+                            unit: invItem.unit,
+                            amount: actualDeduct
+                        });
+                    }
+                });
+
+                order.inventoryDeducted = true;
+                order.deductedMaterials = appliedList;
+
+                if (appliedList.length > 0) {
+                    addInventoryLogEntry(
+                        'deduct',
+                        `Trừ kho tự động: Đơn "${order.customerName}"`,
+                        appliedList.map(m => `-${m.amount} ${m.unit} ${m.name}`).join(', ')
+                    );
+                }
+                return { action: 'deducted', appliedList };
+            }
+
+            if (!isCompleted && order.inventoryDeducted) {
+                const restoredList = restoreOrderDeductedMaterials(order);
+                return { action: 'restored', restoredList };
+            }
+
+            return null;
+        }
+
+        function saveInventoryMapping() {
+            appState.inventoryMapping = {
+                riceInvId: document.getElementById('map-inv-rice')?.value || '',
+                beanInvId: document.getElementById('map-inv-bean')?.value || '',
+                gacInvId: document.getElementById('map-inv-gac')?.value || ''
+            };
+            saveAppState();
+            showToast('Đã cập nhật liên kết nguyên liệu tự động trừ kho!');
         }
 
         function renderInventoryView() {
             updateInventoryAlertBadge();
+
+            const resolvedRice = resolveInventoryItemForBase('rice');
+            const resolvedBean = resolveInventoryItemForBase('bean');
+            const resolvedGac = resolveInventoryItemForBase('gac');
+
+            const buildInvSelectHtml = (selectedId) => {
+                return `<option value="">-- Chưa chọn / Tự nhận diện --</option>` + appState.inventory.map(it =>
+                    `<option value="${it.id}" ${selectedId === it.id ? 'selected' : ''}>${escapeHTML(it.name)} (còn ${it.quantity} ${escapeHTML(it.unit)})</option>`
+                ).join('');
+            };
+
+            const riceSel = document.getElementById('map-inv-rice');
+            const beanSel = document.getElementById('map-inv-bean');
+            const gacSel = document.getElementById('map-inv-gac');
+            if (riceSel) riceSel.innerHTML = buildInvSelectHtml(resolvedRice ? resolvedRice.id : '');
+            if (beanSel) beanSel.innerHTML = buildInvSelectHtml(resolvedBean ? resolvedBean.id : '');
+            if (gacSel) gacSel.innerHTML = buildInvSelectHtml(resolvedGac ? resolvedGac.id : '');
+
             const grid = document.getElementById('inventory-grid');
             if (!grid) return;
 
             if (appState.inventory.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-stone-200 text-center text-xs text-stone-500">Kho nguyên liệu đang trống.</div>`;
-                return;
-            }
-
-            grid.innerHTML = appState.inventory.map(item => {
-                const isLow = Number(item.quantity) <= Number(item.minThreshold);
-                return `
-                    <div class="bg-white rounded-2xl border ${isLow ? 'border-rose-300 bg-rose-50/30' : 'border-stone-200'} p-4 shadow-2xs space-y-3 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-start justify-between gap-2">
-                                <h3 class="text-sm font-extrabold text-stone-900">${escapeHTML(item.name)}</h3>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" onclick="openInventoryModal('${item.id}')" class="p-1.5 rounded-lg bg-stone-100 text-stone-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                                    <button type="button" onclick="deleteInventoryItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-stone-200 text-center text-xs text-stone-500">Kho nguyên liệu đang trống. Bấm <strong>"Thêm nguyên liệu mới"</strong> để nhập Gạo nếp, Đỗ xanh, Mứt bí, Lá dong...</div>`;
+            } else {
+                grid.innerHTML = appState.inventory.map(item => {
+                    const isLow = Number(item.quantity) <= Number(item.minThreshold);
+                    return `
+                        <div class="bg-white rounded-2xl border ${isLow ? 'border-rose-300 bg-rose-50/30' : 'border-stone-200'} p-4 shadow-2xs space-y-3 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="text-sm font-extrabold text-stone-900">${escapeHTML(item.name)}</h3>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="openInventoryModal('${item.id}')" class="p-1.5 rounded-lg bg-stone-100 text-stone-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                        <button type="button" onclick="deleteInventoryItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    </div>
+                                </div>
+                                <div class="mt-2 flex items-baseline gap-1.5">
+                                    <span class="text-2xl font-extrabold ${isLow ? 'text-rose-600' : 'text-leaf-800'}">${item.quantity}</span>
+                                    <span class="text-xs font-bold text-stone-500">${escapeHTML(item.unit)}</span>
+                                    ${isLow ? '<span class="ml-auto px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">SẮP HẾT</span>' : ''}
+                                </div>
+                                <div class="text-[11px] text-stone-500 mt-1">
+                                    Mức báo tối thiểu: <strong>${item.minThreshold} ${escapeHTML(item.unit)}</strong> • Giá nhập: ${formatVND(item.unitCost)}
                                 </div>
                             </div>
-                            <div class="mt-2 flex items-baseline gap-1.5">
-                                <span class="text-2xl font-extrabold ${isLow ? 'text-rose-600' : 'text-leaf-800'}">${item.quantity}</span>
-                                <span class="text-xs font-bold text-stone-500">${escapeHTML(item.unit)}</span>
-                                ${isLow ? '<span class="ml-auto px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">SẮP HẾT</span>' : ''}
-                            </div>
-                            <div class="text-[11px] text-stone-500 mt-1">
-                                Mức báo tối thiểu: <strong>${item.minThreshold} ${escapeHTML(item.unit)}</strong> • Giá nhập: ${formatVND(item.unitCost)}
+                            <div class="pt-2 border-t border-stone-200/80 grid grid-cols-2 gap-2">
+                                <button type="button" onclick="openStockAdjustModal('${item.id}', 'in')" class="px-3 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold">+ Nhập kho</button>
+                                <button type="button" onclick="openStockAdjustModal('${item.id}', 'out')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">- Xuất dùng</button>
                             </div>
                         </div>
-                        <div class="pt-2 border-t border-stone-200/80 grid grid-cols-2 gap-2">
-                            <button type="button" onclick="openStockAdjustModal('${item.id}', 'in')" class="px-3 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold">+ Nhập kho</button>
-                            <button type="button" onclick="openStockAdjustModal('${item.id}', 'out')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">- Xuất dùng</button>
+                    `;
+                }).join('');
+            }
+
+            const logsEl = document.getElementById('inventory-logs-list');
+            if (logsEl) {
+                const logs = Array.isArray(appState.inventoryLogs) ? appState.inventoryLogs : [];
+                logsEl.innerHTML = logs.length > 0 ? logs.map(l => {
+                    const badgeClass = l.type === 'deduct'
+                        ? 'bg-rose-100 text-rose-800'
+                        : l.type === 'restore'
+                            ? 'bg-amber-100 text-amber-900'
+                            : 'bg-emerald-100 text-emerald-800';
+                    const badgeText = l.type === 'deduct' ? 'Trừ kho đơn' : l.type === 'restore' ? 'Hoàn trả kho' : 'Nhập/Xuất tay';
+                    return `
+                        <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-stone-50">
+                            <div class="space-y-0.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeClass}">${badgeText}</span>
+                                    <span class="font-bold text-stone-900">${escapeHTML(l.title)}</span>
+                                </div>
+                                <div class="text-[11px] text-stone-600">${escapeHTML(l.detail)}</div>
+                            </div>
+                            <span class="text-[11px] text-stone-400 font-medium">${escapeHTML(l.time || '')}</span>
                         </div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('') : `<div class="p-5 text-center text-xs text-stone-400">Chưa có lịch sử trừ kho tự động nào. Khi đơn hàng chuyển sang <strong>Làm xong</strong>, lịch sử trừ kho sẽ hiện tại đây.</div>`;
+            }
 
             if (window.lucide) lucide.createIcons();
         }
@@ -3255,7 +3284,8 @@
             if (!item || qty <= 0) return;
 
             if (mode === 'in') {
-                item.quantity = Number((Number(item.quantity) + qty).toFixed(2));
+                item.quantity = Number((Number(item.quantity) + qty).toFixed(3));
+                addInventoryLogEntry('manual', `Nhập kho thủ công: ${item.name}`, `+${qty} ${item.unit}`);
                 const shouldRecordExpense = document.getElementById('stock-adjust-record-expense').checked;
                 const totalCost = Number(document.getElementById('stock-adjust-total-cost').value || 0);
                 if (shouldRecordExpense && totalCost > 0) {
@@ -3269,7 +3299,8 @@
                     });
                 }
             } else {
-                item.quantity = Math.max(0, Number((Number(item.quantity) - qty).toFixed(2)));
+                item.quantity = Math.max(0, Number((Number(item.quantity) - qty).toFixed(3)));
+                addInventoryLogEntry('manual', `Xuất dùng thủ công: ${item.name}`, `-${qty} ${item.unit}`);
             }
 
             saveAppState();
@@ -3279,26 +3310,214 @@
         }
 
         // =========================================================================
-        // 12. MODAL CÀI ĐẶT BẢNG GIÁ, NGÂN HÀNG, ĐỒNG BỘ & SAO LƯU
+        // 11. PHÂN HỆ 2: TÍNH TỶ LỆ NGÂM GẠO NẾP, ĐỖ XANH & MỨT BÍ
+        // =========================================================================
+        function calculateSoakingFromProductMap(productQtyMap) {
+            let totalRiceGram = 0;
+            let totalBeanGram = 0;
+            let totalGacGram = 0;
+            let totalUnits = 0;
+
+            Object.values(productQtyMap).forEach(entry => {
+                const qty = Number(entry.qty || 0);
+                if (qty <= 0) return;
+                totalUnits += qty;
+                const ratio = getProductRecipeRatio(entry.id);
+                totalRiceGram += qty * Number(ratio.riceGram || 0);
+                totalBeanGram += qty * Number(ratio.beanGram || 0);
+                totalGacGram += qty * Number(ratio.gacGram || 0);
+            });
+
+            return { totalRiceGram, totalBeanGram, totalGacGram, totalUnits };
+        }
+
+        function setCalcSourceMode(mode) {
+            currentCalcSourceMode = mode;
+            const modes = ['tomorrow', 'today', 'custom', 'manual'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`calc-mode-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-leaf-800 text-white whitespace-nowrap'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 whitespace-nowrap';
+            });
+
+            const customDateEl = document.getElementById('calc-custom-date');
+            if (customDateEl) {
+                if (mode === 'custom') {
+                    customDateEl.classList.remove('hidden');
+                    if (!customDateEl.value) customDateEl.value = getLocalDateString(1);
+                } else {
+                    customDateEl.classList.add('hidden');
+                }
+            }
+            renderCalculatorView();
+        }
+
+        function updateManualCalcQty(productId, val) {
+            manualCalcQuantities[productId] = Math.max(0, Number(val || 0));
+            renderCalculatorView();
+        }
+
+        function updateRecipeRatioField(productId, field, val) {
+            const ratio = getProductRecipeRatio(productId);
+            if (field === 'extraInvId') {
+                ratio.extraInvId = String(val || '');
+            } else {
+                ratio[field] = Math.max(0, Number(val || 0));
+            }
+            renderCalculatorView();
+        }
+
+        function saveRecipeRatios() {
+            saveAppState();
+            showToast('Đã lưu định mức tỷ lệ ngâm gạo, đỗ & mứt bí!');
+        }
+
+        function getActiveCalcProductMap() {
+            const qtyByProduct = {};
+            appState.products.forEach(p => {
+                qtyByProduct[p.id] = { id: p.id, name: p.name, unit: p.unit || 'chiếc', qty: 0 };
+            });
+
+            let scopeDesc = '';
+            if (currentCalcSourceMode === 'manual') {
+                scopeDesc = 'Tính nhẩm theo số lượng tự nhập';
+                appState.products.forEach(p => {
+                    qtyByProduct[p.id].qty = Number(manualCalcQuantities[p.id] || 0);
+                });
+            } else {
+                const targetDate = currentCalcSourceMode === 'tomorrow'
+                    ? getLocalDateString(1)
+                    : currentCalcSourceMode === 'today'
+                        ? getLocalDateString(0)
+                        : (document.getElementById('calc-custom-date')?.value || getLocalDateString(1));
+
+                const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
+                scopeDesc = `${currentCalcSourceMode === 'tomorrow' ? 'Đơn ngày mai' : currentCalcSourceMode === 'today' ? 'Đơn hôm nay' : 'Đơn ngày'} (${formatDateVN(targetDate)}) • ${dayOrders.length} đơn`;
+
+                dayOrders.forEach(o => {
+                    (o.items || []).forEach(it => {
+                        if (qtyByProduct[it.productId]) {
+                            qtyByProduct[it.productId].qty += Number(it.quantity || 0);
+                        }
+                    });
+                });
+            }
+            return { qtyByProduct, scopeDesc };
+        }
+
+        function renderCalculatorView() {
+            const tbody = document.getElementById('calc-breakdown-tbody');
+            if (!tbody) return;
+
+            const { qtyByProduct, scopeDesc } = getActiveCalcProductMap();
+            const totals = calculateSoakingFromProductMap(qtyByProduct);
+            const riceKg = totals.totalRiceGram / 1000;
+            const beanKg = totals.totalBeanGram / 1000;
+            const mutBiKg = totals.totalGacGram / 1000;
+
+            document.getElementById('calc-total-rice').textContent = `${riceKg.toFixed(2)} kg`;
+            document.getElementById('calc-rice-note').textContent = riceKg > 0 ? `Tương đương ${Math.round(totals.totalRiceGram).toLocaleString('vi-VN')}g gạo nếp` : 'Ngâm 6–8 tiếng trước khi đồ';
+            document.getElementById('calc-total-bean').textContent = `${beanKg.toFixed(2)} kg`;
+            document.getElementById('calc-bean-note').textContent = beanKg > 0 ? `Tương đương ${Math.round(totals.totalBeanGram).toLocaleString('vi-VN')}g đỗ xanh` : 'Ngâm nước ấm 3–4 tiếng';
+            document.getElementById('calc-total-gac').textContent = `${mutBiKg.toFixed(2)} kg`;
+            document.getElementById('calc-gac-note').textContent = mutBiKg > 0 ? `Tương đương ${Math.round(totals.totalGacGram).toLocaleString('vi-VN')}g mứt bí` : 'Chuẩn bị mứt bí hạt lựu';
+            document.getElementById('calc-total-units').textContent = `${totals.totalUnits} sp`;
+            document.getElementById('calc-scope-desc').textContent = scopeDesc;
+
+            tbody.innerHTML = appState.products.length > 0 ? appState.products.map(p => {
+                const qty = qtyByProduct[p.id]?.qty || 0;
+                const ratio = getProductRecipeRatio(p.id);
+                const rowRiceKg = (qty * Number(ratio.riceGram || 0)) / 1000;
+                const rowBeanKg = (qty * Number(ratio.beanGram || 0)) / 1000;
+                const rowMutBiKg = (qty * Number(ratio.gacGram || 0)) / 1000;
+                const invOptionsHtml = `<option value="">-- Không --</option>` + appState.inventory.map(inv =>
+                    `<option value="${inv.id}" ${ratio.extraInvId === inv.id ? 'selected' : ''}>${escapeHTML(inv.name)} (${escapeHTML(inv.unit)})</option>`
+                ).join('');
+
+                return `
+                    <tr class="hover:bg-cream-50">
+                        <td class="p-3 font-bold text-stone-900">${escapeHTML(p.name)} <span class="text-[11px] font-normal text-stone-400">(${escapeHTML(p.unit || 'chiếc')})</span></td>
+                        <td class="p-3 text-center">
+                            ${currentCalcSourceMode === 'manual'
+                                ? `<input type="number" min="0" value="${qty}" oninput="updateManualCalcQty('${p.id}', this.value)" class="w-20 px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-extrabold text-center outline-none">`
+                                : `<span class="inline-block px-2.5 py-1 rounded-lg ${qty > 0 ? 'bg-leaf-100 text-leaf-900 font-extrabold' : 'bg-stone-100 text-stone-400 font-bold'}">${qty}</span>`}
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="number" min="0" step="5" value="${ratio.riceGram}" onchange="updateRecipeRatioField('${p.id}', 'riceGram', this.value)" class="w-20 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-center outline-none focus:border-leaf-700">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="number" min="0" step="5" value="${ratio.beanGram}" onchange="updateRecipeRatioField('${p.id}', 'beanGram', this.value)" class="w-20 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-center outline-none focus:border-leaf-700">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="number" min="0" step="5" value="${ratio.gacGram}" onchange="updateRecipeRatioField('${p.id}', 'gacGram', this.value)" class="w-20 px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-center outline-none focus:border-leaf-700">
+                        </td>
+                        <td class="p-3">
+                            <div class="flex items-center gap-1.5">
+                                <select onchange="updateRecipeRatioField('${p.id}', 'extraInvId', this.value)" class="max-w-[130px] px-2 py-1 rounded-lg bg-stone-50 border border-stone-300 text-[11px] font-semibold outline-none">
+                                    ${invOptionsHtml}
+                                </select>
+                                <input type="number" min="0" step="0.1" value="${ratio.extraQty || 0}" placeholder="SL" onchange="updateRecipeRatioField('${p.id}', 'extraQty', this.value)" class="w-14 px-1.5 py-1 rounded-lg bg-stone-50 border border-stone-300 text-xs font-bold text-center outline-none">
+                            </div>
+                        </td>
+                        <td class="p-3 text-right font-bold text-stone-800 whitespace-nowrap">
+                            ${qty > 0
+                                ? `Gạo: <span class="text-leaf-800">${rowRiceKg.toFixed(2)}kg</span> • Đỗ: <span class="text-amber-700">${rowBeanKg.toFixed(2)}kg</span>${rowMutBiKg > 0 ? ` • Mứt bí: <span class="text-gac-700">${rowMutBiKg.toFixed(2)}kg</span>` : ''}`
+                                : '<span class="text-stone-400 font-normal">0 kg</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `
+                <tr>
+                    <td colspan="7" class="p-6 text-center text-xs text-stone-500">
+                        Chưa có loại bánh nào. Bấm <button type="button" onclick="openSettingsModal()" class="text-leaf-800 font-bold underline">Cài đặt & Đồng bộ</button> để thêm loại bánh và định mức ngâm gạo đỗ.
+                    </td>
+                </tr>
+            `;
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function copySoakingReportText() {
+            const { qtyByProduct, scopeDesc } = getActiveCalcProductMap();
+            const totals = calculateSoakingFromProductMap(qtyByProduct);
+            const riceKg = (totals.totalRiceGram / 1000).toFixed(2);
+            const beanKg = (totals.totalBeanGram / 1000).toFixed(2);
+            const mutBiKg = (totals.totalGacGram / 1000).toFixed(2);
+
+            const lines = [
+                `🌾 PHIẾU CHUẨN BỊ NGUYÊN LIỆU (${scopeDesc})`,
+                `-------------------------`,
+                `• Gạo nếp cần ngâm: ${riceKg} kg (${Math.round(totals.totalRiceGram)}g)`,
+                `• Đỗ xanh cần ngâm: ${beanKg} kg (${Math.round(totals.totalBeanGram)}g)`,
+                `• Mứt bí cần chuẩn bị: ${mutBiKg} kg (${Math.round(totals.totalGacGram)}g)`,
+                `-------------------------`,
+                `Chi tiết sản lượng (${totals.totalUnits} sản phẩm):`,
+                ...Object.values(qtyByProduct).filter(i => i.qty > 0).map(i => `  - ${i.name}: ${i.qty} ${i.unit}`)
+            ];
+            copyTextToClipboard(lines.join('\n'), 'Đã copy phiếu chuẩn bị gạo, đỗ & mứt bí!');
+        }
+
+        // =========================================================================
+        // 12. CÀI ĐẶT BẢNG GIÁ BÁNH, NGÂN HÀNG, ĐỒNG BỘ & SAO LƯU JSON
         // =========================================================================
         function openSettingsModal() {
-            tempSettingsProducts = JSON.parse(JSON.stringify(appState.products));
-            renderSettingsProductsList();
+            tempSettingsProducts = JSON.parse(JSON.stringify(appState.products || []));
+            renderSettingsProductsList(false);
 
             document.getElementById('setting-bank-id').value = appState.bank?.bankId || 'VCB';
             document.getElementById('setting-bank-account').value = appState.bank?.accountNo || '';
             document.getElementById('setting-bank-owner').value = appState.bank?.accountName || '';
 
-            document.getElementById('setting-github-token').value = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
-            const savedFbCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
+            const savedGhToken = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
+            const savedFbCfg = localStorage.getItem(CLOUD_CONFIG_KEY) || '';
+            document.getElementById('setting-github-token').value = savedGhToken;
             document.getElementById('setting-firebase-config').value = savedFbCfg ? `const firebaseConfig = ${savedFbCfg};` : '';
 
-            const mode = localStorage.getItem(SYNC_MODE_KEY) || 'github';
-            switchCloudProviderTab(mode);
-            updateCloudStatusUI(
-                Boolean(activeSyncProvider),
-                activeSyncProvider === 'github' ? 'Đã đồng bộ GitHub' : activeSyncProvider === 'firebase' ? 'Đã đồng bộ Cloud' : 'Lưu trên máy'
-            );
+            const savedMode = localStorage.getItem(SYNC_MODE_KEY);
+            if (savedMode === 'firebase') switchCloudProviderTab('firebase');
+            else switchCloudProviderTab('github');
 
             document.getElementById('settings-modal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
@@ -3308,15 +3527,127 @@
             document.getElementById('settings-modal').classList.add('hidden');
         }
 
+        function updateSettingsProductField(idx, field, value) {
+            if (!tempSettingsProducts[idx]) return;
+            if (field === 'retailPrice' || field === 'wholesalePrice') {
+                tempSettingsProducts[idx][field] = Math.max(0, Number(value || 0));
+            } else {
+                tempSettingsProducts[idx][field] = String(value || '');
+            }
+        }
+
+        function renderSettingsProductsList(focusLastRow = false) {
+            const list = document.getElementById('settings-products-list');
+            if (tempSettingsProducts.length === 0) {
+                list.innerHTML = `
+                    <div class="p-3 rounded-xl border border-dashed border-stone-300 text-center text-xs text-stone-500">
+                        Chưa có loại bánh nào. Bấm <strong>"+ Thêm loại bánh"</strong> ở góc trên để thêm.
+                    </div>
+                `;
+                return;
+            }
+            list.innerHTML = tempSettingsProducts.map((p, idx) => `
+                <div data-product-row="${idx}" class="grid grid-cols-12 gap-1.5 items-center bg-stone-50 p-2 rounded-xl border border-stone-200">
+                    <input type="text" data-field="name" value="${escapeHTML(p.name)}" placeholder="Tên loại bánh..." oninput="updateSettingsProductField(${idx}, 'name', this.value)" class="col-span-4 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
+                    <input type="text" data-field="unit" value="${escapeHTML(p.unit || 'chiếc')}" placeholder="chiếc" oninput="updateSettingsProductField(${idx}, 'unit', this.value)" class="col-span-2 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-center outline-none focus:border-leaf-700">
+                    <input type="number" data-field="retailPrice" value="${p.retailPrice}" min="0" step="500" oninput="updateSettingsProductField(${idx}, 'retailPrice', this.value)" class="col-span-2 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
+                    <input type="number" data-field="wholesalePrice" value="${p.wholesalePrice}" min="0" step="500" oninput="updateSettingsProductField(${idx}, 'wholesalePrice', this.value)" class="col-span-3 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
+                    <button type="button" onclick="removeProductRow(${idx})" title="Xóa loại bánh này" class="col-span-1 flex justify-center text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+
+            if (focusLastRow) {
+                const rows = list.querySelectorAll('[data-product-row]');
+                const lastRow = rows[rows.length - 1];
+                const nameInput = lastRow ? lastRow.querySelector('input[data-field="name"]') : null;
+                if (nameInput) {
+                    nameInput.focus();
+                    nameInput.select();
+                }
+            }
+        }
+
+        function addNewProductRow() {
+            tempSettingsProducts.push({
+                id: generateId('prod'),
+                name: '',
+                retailPrice: 0,
+                wholesalePrice: 0,
+                unit: 'chiếc'
+            });
+            renderSettingsProductsList(true);
+        }
+
+        function removeProductRow(idx) {
+            tempSettingsProducts.splice(idx, 1);
+            renderSettingsProductsList(false);
+        }
+
+        async function saveSettings() {
+            const rowEls = document.querySelectorAll('#settings-products-list [data-product-row]');
+            rowEls.forEach((rowEl, idx) => {
+                if (!tempSettingsProducts[idx]) return;
+                const nameVal = rowEl.querySelector('[data-field="name"]')?.value ?? tempSettingsProducts[idx].name;
+                const unitVal = rowEl.querySelector('[data-field="unit"]')?.value ?? tempSettingsProducts[idx].unit;
+                const retailVal = rowEl.querySelector('[data-field="retailPrice"]')?.value ?? tempSettingsProducts[idx].retailPrice;
+                const wholesaleVal = rowEl.querySelector('[data-field="wholesalePrice"]')?.value ?? tempSettingsProducts[idx].wholesalePrice;
+                tempSettingsProducts[idx].name = String(nameVal).trim();
+                tempSettingsProducts[idx].unit = String(unitVal).trim() || 'chiếc';
+                tempSettingsProducts[idx].retailPrice = Math.max(0, Number(retailVal || 0));
+                tempSettingsProducts[idx].wholesalePrice = Math.max(0, Number(wholesaleVal || 0));
+            });
+
+            const validProducts = tempSettingsProducts.filter(p => p.name.trim().length > 0);
+
+            appState.products = validProducts;
+            appState.products.forEach(p => getProductRecipeRatio(p.id));
+            appState.bank = {
+                bankId: document.getElementById('setting-bank-id').value,
+                accountNo: document.getElementById('setting-bank-account').value.trim(),
+                accountName: document.getElementById('setting-bank-owner').value.trim().toUpperCase()
+            };
+
+            const ghToken = document.getElementById('setting-github-token').value.trim();
+            const fbRaw = document.getElementById('setting-firebase-config').value.trim();
+            const isFbVisible = !document.getElementById('cloud-panel-firebase').classList.contains('hidden');
+
+            if (isFbVisible && fbRaw) {
+                const parsedNewCfg = parseFirebaseConfigInput(fbRaw);
+                const savedCfgStr = localStorage.getItem(CLOUD_CONFIG_KEY) || '';
+                const isSameFb = activeSyncProvider === 'firebase' && parsedNewCfg && JSON.stringify(parsedNewCfg) === savedCfgStr;
+                if (!isSameFb) {
+                    await initFirebaseCloudSync(fbRaw, true);
+                }
+            } else if (!isFbVisible && ghToken) {
+                const savedGhToken = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
+                const isSameGh = activeSyncProvider === 'github' && ghToken === savedGhToken;
+                if (!isSameGh) {
+                    await initGithubCloudSync(ghToken, true);
+                }
+            }
+
+            saveAppState();
+            closeSettingsModal();
+            refreshAllOrderDashboard();
+            if (currentMainView === 'calculator') renderCalculatorView();
+            showToast('Đã lưu danh mục bánh & cài đặt!');
+        }
+
         function exportBackupJSON() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `SaoLuu_BanhDayGamThao_${getLocalDateString(0)}.json`;
+            a.download = `BanhDayGamThao_SaoLuu_${getLocalDateString(0)}.json`;
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('Đã tải file sao lưu về máy!');
+            showToast('Đã tải file sao lưu dữ liệu (.json)!');
         }
 
         function importBackupJSON(event) {
@@ -3358,6 +3689,7 @@
                 }
             );
         }
+
         // =========================================================================
         // 13. GẮN HÀM RA WINDOW & KHỞI CHẠY ỨNG DỤNG
         // =========================================================================
@@ -3413,6 +3745,7 @@
             closeStockAdjustModal,
             updateStockAdjustCostPreview,
             confirmStockAdjust,
+            saveInventoryMapping,
             setCalcSourceMode,
             updateManualCalcQty,
             updateRecipeRatioField,

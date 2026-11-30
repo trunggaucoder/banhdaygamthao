@@ -928,10 +928,9 @@
                 <!-- Tab Bảng giá 9 món -->
                 <div id="settings-panel-products" class="hidden space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs text-stone-600">Chỉnh sửa tên bánh, đơn vị tính, giá sỉ và giá lẻ trực tiếp.</p>
+                        <p class="text-xs text-stone-600">Thêm và chỉnh sửa tên bánh, đơn vị tính, giá sỉ và giá lẻ của quán bạn.</p>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="resetDefault9Products()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold">Nạp bảng giá chuẩn (9 món)</button>
-                            <button type="button" onclick="addNewProductRow()" class="px-3 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold">+ Thêm loại bánh</button>
+                            <button type="button" onclick="addNewProductRow()" class="px-3.5 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold">+ Thêm loại bánh</button>
                         </div>
                     </div>
                     <div id="settings-products-list" class="space-y-2"></div>
@@ -1022,30 +1021,21 @@
     <!-- ======================================================================= -->
     <script>
         // =========================================================================
-        // 1. DỮ LIỆU MẶC ĐỊNH & KHỞI TẠO TRẠNG THÁI (STATE)
+        // 1. DỮ LIỆU MẶC ĐỊNH & KHỞI TẠO TRẠNG THÁI (STATE) - TRẮNG HOÀN TOÀN
         // =========================================================================
-        const DEFAULT_PRODUCTS = [
-            { id: 'p_ngai', name: 'Bánh Ngải', unit: 'hộp', wholesalePrice: 30000, retailPrice: 35000, riceG: 350, beanG: 120, mutBiG: 20, extraLabel: 'Lá ngải + Hộp' },
-            { id: 'p_do', name: 'Bánh Dày Đỗ', unit: 'hộp', wholesalePrice: 30000, retailPrice: 35000, riceG: 350, beanG: 150, mutBiG: 20, extraLabel: 'Lá chuối + Hộp' },
-            { id: 'p_gac', name: 'Bánh Dày Gấc', unit: 'hộp', wholesalePrice: 30000, retailPrice: 35000, riceG: 350, beanG: 140, mutBiG: 30, extraLabel: 'Gấc + Hộp' },
-            { id: 'p_trang', name: 'Bánh Dày Trắng', unit: 'hộp', wholesalePrice: 30000, retailPrice: 35000, riceG: 400, beanG: 0, mutBiG: 0, extraLabel: 'Lá chuối + Hộp' },
-            { id: 'p_gio', name: 'Bánh Dày Giò', unit: 'hộp', wholesalePrice: 40000, retailPrice: 50000, riceG: 350, beanG: 0, mutBiG: 0, extraLabel: 'Giò lụa + Hộp' },
-            { id: 'p_gac_to', name: 'Bánh Dày Gấc To', unit: 'đĩa', wholesalePrice: 30000, retailPrice: 40000, riceG: 450, beanG: 160, mutBiG: 35, extraLabel: 'Gấc + Đĩa' },
-            { id: 'p_do_to', name: 'Bánh Dày Đỗ To', unit: 'đĩa', wholesalePrice: 30000, retailPrice: 40000, riceG: 450, beanG: 180, mutBiG: 25, extraLabel: 'Lá chuối + Đĩa' },
-            { id: 'p_den', name: 'Bánh Dày Đen', unit: 'hộp', wholesalePrice: 35000, retailPrice: 40000, riceG: 360, beanG: 140, mutBiG: 25, extraLabel: 'Lá gai + Hộp' },
-            { id: 'p_com', name: 'Bánh Dày Cốm', unit: 'hộp', wholesalePrice: 35000, retailPrice: 40000, riceG: 350, beanG: 140, mutBiG: 30, extraLabel: 'Cốm + Hộp' }
-        ];
+        const DEFAULT_PRODUCTS = [];
 
-        const STORAGE_KEY = 'banh_day_gam_thao_clean_v1';
+        const STORAGE_KEY = 'banh_day_gam_thao_clean_v2';
         const OLD_SAMPLE_KEYS = [
             'banh_day_gam_thao_v1',
             'banh_day_gam_thao_v2',
             'banh_day_gam_thao_v3',
-            'banh_day_gam_thao_data'
+            'banh_day_gam_thao_data',
+            'banh_day_gam_thao_clean_v1'
         ];
 
         let state = {
-            products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
+            products: [],
             orders: [],
             clients: [],
             transactions: [],
@@ -1333,7 +1323,7 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && typeof parsed === 'object') {
-                        state.products = Array.isArray(parsed.products) && parsed.products.length ? parsed.products : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                        state.products = Array.isArray(parsed.products) ? parsed.products : [];
                         state.orders = Array.isArray(parsed.orders) ? parsed.orders : [];
                         state.clients = Array.isArray(parsed.clients) ? parsed.clients : [];
                         state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
@@ -1781,12 +1771,21 @@
 
             const prodGrid = document.getElementById('live-production-breakdown');
             const activeProds = Object.values(prodCounts);
-            prodGrid.innerHTML = activeProds.map(p => `
-                <div class="px-3 py-2 rounded-xl border ${p.qty > 0 ? 'bg-white border-gac-200 shadow-2xs' : 'bg-stone-50/70 border-stone-200/70 opacity-65'} flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-stone-800 truncate">${escapeHTML(p.name)}</span>
-                    <span class="text-xs font-extrabold ${p.qty > 0 ? 'text-gac-600' : 'text-stone-400'} shrink-0">${p.qty} ${escapeHTML(p.unit)}</span>
-                </div>
-            `).join('');
+            if (activeProds.length === 0) {
+                prodGrid.innerHTML = `
+                    <div class="col-span-full px-3 py-2.5 rounded-xl bg-white border border-dashed border-stone-300 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+                        <span>Chưa có loại bánh nào trong danh mục. Hãy thêm các loại bánh của quán bạn trước khi lên đơn.</span>
+                        <button type="button" onclick="openSettingsModal('products')" class="px-3 py-1 rounded-lg bg-leaf-800 hover:bg-leaf-700 text-white font-bold">+ Thêm loại bánh</button>
+                    </div>
+                `;
+            } else {
+                prodGrid.innerHTML = activeProds.map(p => `
+                    <div class="px-3 py-2 rounded-xl border ${p.qty > 0 ? 'bg-white border-gac-200 shadow-2xs' : 'bg-stone-50/70 border-stone-200/70 opacity-65'} flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-stone-800 truncate">${escapeHTML(p.name)}</span>
+                        <span class="text-xs font-extrabold ${p.qty > 0 ? 'text-gac-600' : 'text-stone-400'} shrink-0">${p.qty} ${escapeHTML(p.unit)}</span>
+                    </div>
+                `).join('');
+            }
 
             let totalRev = 0, retailRev = 0, wholesaleRev = 0;
             let paidAmt = 0, paidCount = 0, unpaidAmt = 0, unpaidCount = 0;
@@ -2170,6 +2169,19 @@
         function renderOrderModalItemsSelector() {
             const container = document.getElementById('order-items-selector');
             const isWholesale = uiState.modalCustomerType === 'wholesale';
+
+            if (state.products.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2">
+                        <div class="text-xs font-bold text-amber-950">Danh mục bánh đang trống!</div>
+                        <p class="text-[11px] text-amber-800">Bạn chưa thêm loại bánh nào vào bảng giá. Hãy vào mục Cài đặt để thêm các loại bánh của quán nhé.</p>
+                        <button type="button" onclick="closeModal('order-modal'); openSettingsModal('products');" class="px-3.5 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-extrabold">
+                            + Thêm loại bánh ngay
+                        </button>
+                    </div>
+                `;
+                return;
+            }
 
             container.innerHTML = state.products.map(p => {
                 const price = isWholesale ? Number(p.wholesalePrice) : Number(p.retailPrice);
@@ -3532,6 +3544,14 @@
 
         function renderSettingsProductsEditor() {
             const container = document.getElementById('settings-products-list');
+            if (state.products.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center rounded-2xl bg-stone-50 border border-dashed border-stone-300 text-xs text-stone-500 space-y-2">
+                        <div>Chưa có loại bánh nào. Bấm <strong>"+ Thêm loại bánh"</strong> ở góc trên để tạo danh mục bánh của quán bạn.</div>
+                    </div>
+                `;
+                return;
+            }
             container.innerHTML = state.products.map((p, idx) => `
                 <div class="grid grid-cols-12 gap-2 items-center bg-stone-50 p-2 rounded-xl border border-stone-200 text-xs">
                     <input type="text" data-prod-name="${idx}" value="${escapeHTML(p.name)}" placeholder="Tên bánh" class="col-span-4 px-2.5 py-1.5 rounded-lg border border-stone-300 font-bold bg-white">
@@ -3544,6 +3564,44 @@
                 </div>
             `).join('');
             lucide.createIcons();
+        }
+
+        function addNewProductRow() {
+            state.products.push({
+                id: generateId('prod'),
+                name: '',
+                unit: 'hộp',
+                wholesalePrice: 0,
+                retailPrice: 0,
+                riceG: 350,
+                beanG: 120,
+                mutBiG: 20,
+                extraLabel: 'Hộp'
+            });
+            renderSettingsProductsEditor();
+        }
+
+        function removeProductRow(idx) {
+            state.products.splice(idx, 1);
+            renderSettingsProductsEditor();
+        }
+
+        function saveProductsSettings() {
+            state.products.forEach((p, idx) => {
+                const nameEl = document.querySelector(`[data-prod-name="${idx}"]`);
+                const unitEl = document.querySelector(`[data-prod-unit="${idx}"]`);
+                const wsEl = document.querySelector(`[data-prod-ws="${idx}"]`);
+                const rtEl = document.querySelector(`[data-prod-rt="${idx}"]`);
+                if (nameEl) p.name = nameEl.value.trim();
+                if (unitEl) p.unit = unitEl.value.trim() || 'hộp';
+                if (wsEl) p.wholesalePrice = Math.max(0, Number(wsEl.value) || 0);
+                if (rtEl) p.retailPrice = Math.max(0, Number(rtEl.value) || 0);
+            });
+            state.products = state.products.filter(p => p.name);
+            saveState();
+            renderSettingsProductsEditor();
+            renderAll();
+            showToast('Đã lưu bảng giá bánh!');
         }
 
         function addNewProductRow() {
@@ -3671,11 +3729,12 @@
 
         async function clearAllTransactionalData() {
             const ok = await askConfirm(
-                'Thao tác này sẽ xóa SẠCH toàn bộ Đơn hàng, Khách hàng, Phiếu thu chi và Tồn kho hiện tại về trống hoàn toàn. Bạn chắc chắn chứ?',
+                'Thao tác này sẽ xóa SẠCH toàn bộ Danh mục bánh, Đơn hàng, Khách hàng, Phiếu thu chi và Tồn kho hiện tại về trống hoàn toàn. Bạn chắc chắn chứ?',
                 'Xóa sạch toàn bộ dữ liệu',
                 true
             );
             if (!ok) return;
+            state.products = [];
             state.orders = [];
             state.clients = [];
             state.transactions = [];

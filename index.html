@@ -920,6 +920,117 @@
                     <div id="cloud-panel-github" class="space-y-2.5">
                         <label class="block text-xs font-bold text-leaf-900">Mã GitHub Token (quyền gist):</label>
                         <input type="password" id="setting-github-token" placeholder="Dán mã ghp_... hoặc github_pat_... vào đây" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-mono text-stone-800 outline-none focus:border-leaf-700">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <a href="https://github.com/settings/tokens/new?description=BanhDayGamThaoSync&scopes=gist" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-leaf-800 underline hover:text-gac-700">
+                                👉 Bấm vào đây để lấy mã Token trong 10 giây
+                            </a>
+                            <button type="button" onclick="connectGithubSyncNow()" class="px-3 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold shadow-2xs">
+                                Kết nối GitHub ngay
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL CÁCH 2: FIREBASE FIRESTORE -->
+                    <div id="cloud-panel-firebase" class="hidden space-y-2.5">
+                        <label class="block text-xs font-bold text-leaf-900">Mã cấu hình Firebase (firebaseConfig):</label>
+                        <textarea id="setting-firebase-config" rows="4" placeholder='Dán đoạn const firebaseConfig = { apiKey: "...", projectId: "..." }; vào đây' class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs font-mono text-stone-800 outline-none focus:border-leaf-700"></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="testAndConnectCloudNow()" class="px-3 py-1.5 rounded-xl bg-leaf-800 hover:bg-leaf-700 text-white text-xs font-bold shadow-2xs">
+                                Kết nối Firebase ngay
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Các nút chia sẻ sang điện thoại & ngắt kết nối -->
+                    <div class="pt-2 border-t border-leaf-200/80 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" id="btn-copy-magic-link" onclick="copyMobileMagicSyncLink()" class="hidden px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold flex items-center gap-1.5 shadow-2xs">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                            <span>Copy Link cài nhanh cho Điện thoại</span>
+                        </button>
+                        <button type="button" onclick="disconnectCloudSync()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-stone-300 text-[11px] font-bold text-rose-600 ml-auto">
+                            Ngắt kết nối Cloud
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Sao lưu & Khôi phục dữ liệu thủ công (File JSON) -->
+            <div class="space-y-2.5 pt-4 border-t border-stone-200">
+                <h4 class="font-bold text-stone-900 text-sm">4. Sao lưu & Khôi phục bằng File trên máy</h4>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4 text-leaf-700"></i>
+                        <span>Tải file sao lưu (.json)</span>
+                    </button>
+                    <label class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4 text-gac-600"></i>
+                        <span>Khôi phục từ file (.json)</span>
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="resetAllAppData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 ml-auto">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Xóa sạch dữ liệu</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-stone-200">
+                <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">Đóng</button>
+                <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-gac-600 hover:bg-gac-500 text-white text-xs font-extrabold shadow-sm">Lưu Cài Đặt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MODAL 9: HỘP THOẠI XÁC NHẬN THAO TÁC (THAY THẾ CONFIRM TRÌNH DUYỆT)     -->
+    <!-- ======================================================================= -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-stone-200 space-y-3">
+            <h3 id="confirm-modal-title" class="text-base font-extrabold text-stone-900">Xác nhận</h3>
+            <p id="confirm-modal-message" class="text-xs text-stone-600 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">Hủy</button>
+                <button type="button" id="confirm-modal-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- LOGIC ỨNG DỤNG & ĐỒNG BỘ ĐÁM MÂY                                        -->
+    <!-- ======================================================================= -->
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        // =========================================================================
+        // 1. HẰNG SỐ LƯU TRỮ & BIẾN TRẠNG THÁI TOÀN CỤC
+        // =========================================================================
+        const STORAGE_KEY = 'banh_day_gam_thao_state_v2';
+        const SYNC_MODE_KEY = 'banh_day_gam_thao_sync_mode';
+        const GITHUB_TOKEN_KEY = 'banh_day_gam_thao_github_token';
+        const CLOUD_CONFIG_KEY = 'banh_day_gam_thao_firebase_cfg';
+        const GIST_FILENAME = 'banh_day_gam_thao_sync.json';
+
+        let activeSyncProvider = null;
+        let firebaseDb = null;
+        let firebaseUnsubscribe = null;
+        let githubGistId = null;
+        let githubPollTimer = null;
+        let githubPushTimer = null;
+        let lastGithubEtag = null;
+        let isApplyingRemoteSnapshot = false;
+        let lastSyncedTimestamp = '';
+
+        function getLocalDateString(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
         function updateSettingsProductField(idx, field, value) {
             if (!tempSettingsProducts[idx]) return;
             if (field === 'retailPrice' || field === 'wholesalePrice') {
@@ -931,6 +1042,14 @@
 
         function renderSettingsProductsList(focusLastRow = false) {
             const list = document.getElementById('settings-products-list');
+            if (tempSettingsProducts.length === 0) {
+                list.innerHTML = `
+                    <div class="p-3 rounded-xl border border-dashed border-stone-300 text-center text-xs text-stone-500">
+                        Chưa có loại bánh nào. Bấm <strong>"+ Thêm loại bánh"</strong> ở góc trên để thêm.
+                    </div>
+                `;
+                return;
+            }
             list.innerHTML = tempSettingsProducts.map((p, idx) => `
                 <div data-product-row="${idx}" class="grid grid-cols-12 gap-1.5 items-center bg-stone-50 p-2 rounded-xl border border-stone-200">
                     <input type="text" data-field="name" value="${escapeHTML(p.name)}" placeholder="Tên loại bánh..." oninput="updateSettingsProductField(${idx}, 'name', this.value)" class="col-span-4 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none focus:border-leaf-700">
@@ -958,19 +1077,15 @@
         function addNewProductRow() {
             tempSettingsProducts.push({
                 id: generateId('prod'),
-                name: 'Loại bánh mới',
-                retailPrice: 12000,
-                wholesalePrice: 9500,
+                name: '',
+                retailPrice: 0,
+                wholesalePrice: 0,
                 unit: 'chiếc'
             });
             renderSettingsProductsList(true);
         }
 
         function removeProductRow(idx) {
-            if (tempSettingsProducts.length <= 1) {
-                showToast('Phải giữ lại ít nhất 1 loại bánh!', 'error');
-                return;
-            }
             tempSettingsProducts.splice(idx, 1);
             renderSettingsProductsList(false);
         }
@@ -991,10 +1106,6 @@
             });
 
             const validProducts = tempSettingsProducts.filter(p => p.name.trim().length > 0);
-            if (validProducts.length === 0) {
-                showToast('Vui lòng nhập tên cho ít nhất 1 loại bánh!', 'error');
-                return;
-            }
 
             appState.products = validProducts;
             appState.products.forEach(p => getProductRecipeRatio(p.id));
@@ -1047,31 +1158,14 @@
         }
 
         const DEFAULT_STATE = {
-            products: [
-                { id: 'p_gac', name: 'Bánh Dày Gấc Nhân Đỗ', retailPrice: 12000, wholesalePrice: 9000, unit: 'chiếc' },
-                { id: 'p_trang', name: 'Bánh Dày Trắng Truyền Thống', retailPrice: 10000, wholesalePrice: 7500, unit: 'chiếc' },
-                { id: 'p_gio', name: 'Cặp Bánh Dày Giò Lụa', retailPrice: 25000, wholesalePrice: 20000, unit: 'cặp' },
-                { id: 'p_set5', name: 'Set 5 Bánh Dày Gấc Lễ', retailPrice: 60000, wholesalePrice: 48000, unit: 'set' }
-            ],
-            recipeRatios: {
-                p_gac: { riceGram: 120, beanGram: 45, gacGram: 25 },
-                p_trang: { riceGram: 130, beanGram: 0, gacGram: 0 },
-                p_gio: { riceGram: 220, beanGram: 0, gacGram: 0 },
-                p_set5: { riceGram: 600, beanGram: 225, gacGram: 125 }
-            },
-            clients: [
-                { id: 'c_1', name: 'Cửa Hàng Thực Phẩm Sạch An Tâm', phone: '0912345678', address: 'Số 45 Phố Huế, Hai Bà Trưng', note: 'Lấy sáng thứ 3 & thứ 6 hàng tuần' }
-            ],
+            products: [],
+            recipeRatios: {},
+            clients: [],
             orders: [],
             transactions: [],
-            inventory: [
-                { id: 'inv_1', name: 'Gạo nếp cái hoa vàng', quantity: 25, unit: 'kg', minThreshold: 10, unitCost: 32000 },
-                { id: 'inv_2', name: 'Đỗ xanh xát vỏ', quantity: 12, unit: 'kg', minThreshold: 5, unitCost: 42000 },
-                { id: 'inv_3', name: 'Gấc tươi nếp', quantity: 4, unit: 'quả', minThreshold: 5, unitCost: 25000 },
-                { id: 'inv_4', name: 'Lá dong gói bánh', quantity: 3, unit: 'bó', minThreshold: 2, unitCost: 35000 }
-            ],
+            inventory: [],
             financeSettings: { initialBalance: 0 },
-            bank: { bankId: 'VCB', accountNo: '', accountName: 'BANH DAY GAM THAO' },
+            bank: { bankId: 'VCB', accountNo: '', accountName: '' },
             updatedAt: new Date().toISOString()
         };
 
@@ -1080,9 +1174,22 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
                 const parsed = JSON.parse(raw);
+
+                // Tự động dọn sạch nếu bộ nhớ trình duyệt chỉ đang lưu dữ liệu mẫu mặc định cũ
+                const isUntouchedLegacySample =
+                    Array.isArray(parsed.orders) && parsed.orders.length === 0 &&
+                    Array.isArray(parsed.transactions) && parsed.transactions.length === 0 &&
+                    Array.isArray(parsed.clients) && parsed.clients.length === 1 && parsed.clients[0]?.id === 'c_1' &&
+                    Array.isArray(parsed.products) && parsed.products.some(p => p.id === 'p_gac');
+                if (isUntouchedLegacySample) {
+                    const cleanState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanState));
+                    return cleanState;
+                }
+
                 return {
-                    products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : DEFAULT_STATE.products,
-                    recipeRatios: parsed.recipeRatios && typeof parsed.recipeRatios === 'object' ? parsed.recipeRatios : JSON.parse(JSON.stringify(DEFAULT_STATE.recipeRatios)),
+                    products: Array.isArray(parsed.products) ? parsed.products : [],
+                    recipeRatios: parsed.recipeRatios && typeof parsed.recipeRatios === 'object' ? parsed.recipeRatios : {},
                     clients: Array.isArray(parsed.clients) ? parsed.clients : [],
                     orders: Array.isArray(parsed.orders) ? parsed.orders : [],
                     transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
@@ -1233,7 +1340,7 @@
                 products: remoteData.products,
                 recipeRatios: remoteData.recipeRatios && typeof remoteData.recipeRatios === 'object'
                     ? remoteData.recipeRatios
-                    : (appState.recipeRatios || JSON.parse(JSON.stringify(DEFAULT_STATE.recipeRatios))),
+                    : (appState.recipeRatios || {}),
                 clients: Array.isArray(remoteData.clients) ? remoteData.clients : [],
                 orders: Array.isArray(remoteData.orders) ? remoteData.orders : [],
                 transactions: Array.isArray(remoteData.transactions) ? remoteData.transactions : [],
@@ -1768,7 +1875,7 @@
             // Render bảng tổng hợp sản lượng bánh ngay trên màn hình chính
             const prodGrid = document.getElementById('live-production-breakdown');
             const entries = Object.values(productTotals);
-            prodGrid.innerHTML = entries.map(item => `
+            prodGrid.innerHTML = entries.length > 0 ? entries.map(item => `
                 <div class="bg-white rounded-xl border ${item.total > 0 ? 'border-leaf-300' : 'border-stone-200'} p-2.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="text-xs font-bold text-stone-800 truncate" title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</div>
@@ -1781,85 +1888,98 @@
                         <span class="block text-[10px] font-semibold text-stone-400">${escapeHTML(item.unit)}</span>
                     </div>
                 </div>
-            `).join('');
-
-            // Cập nhật số đếm trên các nút lọc trạng thái
-            const cAll = scopedOrders.length;
-            const cPending = scopedOrders.filter(o => o.status === 'pending').length;
-            const cMaking = scopedOrders.filter(o => o.status === 'making').length;
-            const cDelivered = scopedOrders.filter(o => o.status === 'delivered').length;
-            const cUnpaid = scopedOrders.filter(o => o.paymentStatus !== 'paid').length;
-            const cWholesale = scopedOrders.filter(o => o.customerType === 'wholesale').length;
-
-            const filterMap = [
-                ['all', `Tất cả (${cAll})`, 'bg-stone-800 text-white', 'bg-stone-100 text-stone-700 hover:bg-stone-200'],
-                ['pending', `Chờ làm (${cPending})`, 'bg-amber-600 text-white', 'bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100'],
-                ['making', `Đang làm (${cMaking})`, 'bg-blue-700 text-white', 'bg-blue-50 border border-blue-200 text-blue-900 hover:bg-blue-100'],
-                ['delivered', `Đã giao (${cDelivered})`, 'bg-emerald-700 text-white', 'bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100'],
-                ['unpaid', `Chưa thu tiền (${cUnpaid})`, 'bg-rose-600 text-white', 'bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100'],
-                ['wholesale', `Khách Sỉ (${cWholesale})`, 'bg-purple-700 text-white', 'bg-purple-50 border border-purple-200 text-purple-900 hover:bg-purple-100']
-            ];
-
-            filterMap.forEach(([key, label, activeCls, inactiveCls]) => {
-                const btn = document.getElementById(`status-filter-${key}`);
-                if (!btn) return;
-                btn.textContent = label;
-                btn.className = `px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition ${currentOrderStatusFilter === key ? `font-bold ${activeCls}` : `font-semibold ${inactiveCls}`}`;
-            });
+            `).join('') : `
+                <div class="col-span-full bg-white rounded-xl border border-dashed border-stone-300 p-3 text-center text-xs text-stone-500">
+                    Chưa có danh mục loại bánh. Bấm <button type="button" onclick="openSettingsModal()" class="text-leaf-800 font-bold underline">Cài đặt & Đồng bộ</button> để thêm các loại bánh của cửa hàng.
+                </div>
+            `;
 
             renderOrdersList();
         }
 
-        function getOrderStatusBadgeHTML(status) {
+        function getOrderStatusMeta(status) {
             if (status === 'making') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">🔥 Đang làm</span>`;
+                return { label: 'Đang làm', badgeClass: 'bg-blue-100 text-blue-900 border-blue-200' };
             }
             if (status === 'delivered') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">✅ Đã giao</span>`;
+                return { label: 'Đã giao', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200' };
             }
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">⏳ Chờ làm</span>`;
+            return { label: 'Chờ làm', badgeClass: 'bg-amber-100 text-amber-950 border-amber-200' };
         }
 
         function renderOrdersList() {
             const container = document.getElementById('orders-display-container');
             if (!container) return;
 
-            const keyword = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
-            let filtered = getScopedOrders().filter(o => {
+            const scopedOrders = getScopedOrders();
+            const searchQuery = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
+
+            // Cập nhật số đếm trên thanh bộ lọc trạng thái
+            const counts = {
+                all: scopedOrders.length,
+                pending: scopedOrders.filter(o => o.status === 'pending').length,
+                making: scopedOrders.filter(o => o.status === 'making').length,
+                delivered: scopedOrders.filter(o => o.status === 'delivered').length,
+                unpaid: scopedOrders.filter(o => o.paymentStatus !== 'paid').length,
+                wholesale: scopedOrders.filter(o => o.customerType === 'wholesale').length
+            };
+
+            const filterLabels = {
+                all: `Tất cả (${counts.all})`,
+                pending: `Chờ làm (${counts.pending})`,
+                making: `Đang làm (${counts.making})`,
+                delivered: `Đã giao (${counts.delivered})`,
+                unpaid: `Chưa thu tiền (${counts.unpaid})`,
+                wholesale: `Khách Sỉ (${counts.wholesale})`
+            };
+
+            const defaultFilterStyles = {
+                all: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 border border-stone-200 text-stone-700 hover:bg-stone-200 whitespace-nowrap',
+                pending: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 whitespace-nowrap',
+                making: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 border border-blue-200 text-blue-900 hover:bg-blue-100 whitespace-nowrap',
+                delivered: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 whitespace-nowrap',
+                unpaid: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100 whitespace-nowrap',
+                wholesale: 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 border border-purple-200 text-purple-900 hover:bg-purple-100 whitespace-nowrap'
+            };
+
+            Object.keys(filterLabels).forEach(key => {
+                const btn = document.getElementById(`status-filter-${key}`);
+                if (!btn) return;
+                btn.textContent = filterLabels[key];
+                btn.className = key === currentOrderStatusFilter
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-800 text-white whitespace-nowrap shadow-2xs'
+                    : defaultFilterStyles[key];
+            });
+
+            // Lọc theo trạng thái & từ khóa tìm kiếm
+            const filtered = scopedOrders.filter(o => {
                 if (currentOrderStatusFilter === 'pending' && o.status !== 'pending') return false;
                 if (currentOrderStatusFilter === 'making' && o.status !== 'making') return false;
                 if (currentOrderStatusFilter === 'delivered' && o.status !== 'delivered') return false;
                 if (currentOrderStatusFilter === 'unpaid' && o.paymentStatus === 'paid') return false;
                 if (currentOrderStatusFilter === 'wholesale' && o.customerType !== 'wholesale') return false;
 
-                if (keyword) {
-                    const haystack = [
-                        o.customerName,
-                        o.customerPhone,
-                        o.address,
-                        o.note,
-                        ...(o.items || []).map(it => it.name)
-                    ].join(' ').toLowerCase();
-                    if (!haystack.includes(keyword)) return false;
+                if (searchQuery) {
+                    const itemsText = (o.items || []).map(i => i.name).join(' ').toLowerCase();
+                    const hay = `${o.customerName || ''} ${o.customerPhone || ''} ${o.address || ''} ${o.note || ''} ${itemsText}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
                 }
                 return true;
-            });
-
-            // Sắp xếp theo ngày giao & giờ giao
-            filtered.sort((a, b) => {
-                const cmpDate = (a.deliveryDate || '').localeCompare(b.deliveryDate || '');
-                if (cmpDate !== 0) return cmpDate;
-                return (a.deliveryTime || '').localeCompare(b.deliveryTime || '');
+            }).sort((a, b) => {
+                const dCmp = String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || ''));
+                if (dCmp !== 0) return dCmp;
+                return String(a.deliveryTime || '').localeCompare(String(b.deliveryTime || ''));
             });
 
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="bg-white rounded-2xl border border-stone-200 p-8 text-center space-y-2.5">
-                        <div class="w-12 h-12 rounded-2xl bg-cream-100 text-stone-400 mx-auto flex items-center justify-center">
-                            <i data-lucide="inbox" class="w-6 h-6"></i>
-                        </div>
-                        <div class="text-sm font-extrabold text-stone-800">Chưa có đơn hàng nào phù hợp bộ lọc</div>
-                        <p class="text-xs text-stone-500">Bấm nút <strong>"Lên đơn mới"</strong> ở góc trên hoặc chuyển sang tab <strong>"Tất cả đơn"</strong> để xem toàn bộ.</p>
+                        <div class="text-sm font-bold text-stone-700">Chưa có đơn hàng nào trong danh sách này</div>
+                        <p class="text-xs text-stone-500">Bấm nút <strong>"Lên đơn mới"</strong> ở góc trên bên phải để thêm đơn hàng đầu tiên.</p>
+                        <button type="button" onclick="openOrderModal()" class="px-4 py-2 rounded-xl bg-gac-600 hover:bg-gac-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Lên đơn mới</span>
+                        </button>
                     </div>
                 `;
                 if (window.lucide) lucide.createIcons();
@@ -1868,149 +1988,141 @@
 
             if (currentOrderLayoutMode === 'table') {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-x-auto">
-                        <table class="w-full text-left border-collapse min-w-[920px]">
-                            <thead class="bg-leaf-950 text-amber-50 text-xs">
-                                <tr>
-                                    <th class="p-3 font-bold w-10 text-center">#</th>
-                                    <th class="p-3 font-bold">Khách hàng & Địa chỉ</th>
-                                    <th class="p-3 font-bold">Thời gian giao</th>
-                                    <th class="p-3 font-bold">Chi tiết bánh đặt</th>
-                                    <th class="p-3 font-bold text-right">Tổng tiền</th>
-                                    <th class="p-3 font-bold text-center">Trạng thái</th>
-                                    <th class="p-3 font-bold text-center">Thanh toán</th>
-                                    <th class="p-3 font-bold text-right">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-stone-200 text-xs">
-                                ${filtered.map((o, idx) => {
-                                    const itemsHTML = (o.items || []).map(it =>
-                                        `<div class="flex items-center justify-between gap-2">
-                                            <span class="font-semibold text-stone-800">${escapeHTML(it.name)}</span>
-                                            <span class="font-extrabold text-leaf-900 whitespace-nowrap">x${it.quantity} <span class="text-[10px] font-normal text-stone-400">(${formatVND(it.unitPrice)})</span></span>
-                                        </div>`
-                                    ).join('');
-
-                                    const feeNotes = [];
-                                    if (Number(o.shippingFee || 0) > 0) feeNotes.push(`Ship: +${formatVND(o.shippingFee)}`);
-                                    if (Number(o.discount || 0) > 0) feeNotes.push(`Giảm: -${formatVND(o.discount)}`);
-
-                                    return `
-                                        <tr class="hover:bg-cream-50/90 align-top">
-                                            <td class="p-3 text-center font-bold text-stone-400">${idx + 1}</td>
-                                            <td class="p-3 space-y-1 max-w-[230px]">
-                                                <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span class="font-extrabold text-stone-900 text-xs sm:text-sm">${escapeHTML(o.customerName)}</span>
-                                                    ${o.customerType === 'wholesale' ? '<span class="px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[10px] font-extrabold">SỈ</span>' : ''}
-                                                </div>
-                                                ${o.customerPhone ? `<div class="text-leaf-800 font-bold">📞 <a href="tel:${escapeHTML(o.customerPhone)}" class="hover:underline">${escapeHTML(o.customerPhone)}</a></div>` : ''}
-                                                ${o.address ? `<div class="text-stone-600 leading-snug">📍 ${escapeHTML(o.address)}</div>` : ''}
-                                                ${o.note ? `<div class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium">📝 ${escapeHTML(o.note)}</div>` : ''}
-                                            </td>
-                                            <td class="p-3 whitespace-nowrap">
-                                                <div class="font-extrabold text-stone-900">${escapeHTML(o.deliveryTime || '08:00')}</div>
-                                                <div class="text-stone-500 font-semibold">${formatDateVN(o.deliveryDate)}</div>
-                                            </td>
-                                            <td class="p-3 space-y-1 min-w-[210px]">
-                                                ${itemsHTML}
-                                                ${feeNotes.length ? `<div class="text-[11px] text-stone-500 pt-1 border-t border-dashed border-stone-200">${feeNotes.join(' • ')}</div>` : ''}
-                                            </td>
-                                            <td class="p-3 text-right whitespace-nowrap">
-                                                <div class="text-sm font-extrabold text-stone-900">${formatVND(o.totalAmount)}</div>
-                                            </td>
-                                            <td class="p-3 text-center whitespace-nowrap">
-                                                <button type="button" onclick="cycleOrderStatus('${o.id}')" title="Bấm để đổi trạng thái làm bánh" class="hover:scale-105 transition">
-                                                    ${getOrderStatusBadgeHTML(o.status)}
-                                                </button>
-                                            </td>
-                                            <td class="p-3 text-center whitespace-nowrap">
-                                                <button type="button" onclick="toggleOrderPaymentStatus('${o.id}')" title="Bấm để xác nhận thu tiền / chưa thu" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition ${o.paymentStatus === 'paid' ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'}">
-                                                    ${o.paymentStatus === 'paid' ? '💰 Đã thu tiền' : '⏳ Chưa thu'}
-                                                </button>
-                                            </td>
-                                            <td class="p-3 text-right whitespace-nowrap">
-                                                <div class="inline-flex items-center gap-1">
-                                                    <button type="button" onclick="copyOrderZaloMessage('${o.id}')" title="Copy tin nhắn chốt đơn gửi Zalo" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold">
-                                                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[940px]">
+                                <thead class="bg-stone-100 text-stone-700 text-xs border-b border-stone-200">
+                                    <tr>
+                                        <th class="p-3 font-bold">Ngày / Giờ giao</th>
+                                        <th class="p-3 font-bold">Khách hàng & Địa chỉ</th>
+                                        <th class="p-3 font-bold">Chi tiết bánh đặt</th>
+                                        <th class="p-3 font-bold text-right">Tổng tiền</th>
+                                        <th class="p-3 font-bold text-center">Trạng thái</th>
+                                        <th class="p-3 font-bold text-center">Thanh toán</th>
+                                        <th class="p-3 font-bold text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-stone-200 text-xs">
+                                    ${filtered.map(o => {
+                                        const st = getOrderStatusMeta(o.status);
+                                        const isPaid = o.paymentStatus === 'paid';
+                                        const itemsHtml = (o.items || []).map(it => `
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="font-semibold text-stone-800">• ${escapeHTML(it.name)}</span>
+                                                <span class="font-extrabold text-leaf-900 whitespace-nowrap">x${it.quantity} (${formatVND(it.unitPrice)})</span>
+                                            </div>
+                                        `).join('');
+                                        return `
+                                            <tr class="hover:bg-cream-50 align-top">
+                                                <td class="p-3 whitespace-nowrap">
+                                                    <div class="font-extrabold text-stone-900">${formatDateVN(o.deliveryDate)}</div>
+                                                    <div class="text-[11px] font-semibold text-gac-700 mt-0.5">⏰ ${escapeHTML(o.deliveryTime || '08:00')}</div>
+                                                </td>
+                                                <td class="p-3 max-w-[230px]">
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="font-extrabold text-stone-900">${escapeHTML(o.customerName)}</span>
+                                                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${o.customerType === 'wholesale' ? 'bg-purple-100 text-purple-900' : 'bg-stone-100 text-stone-600'}">${o.customerType === 'wholesale' ? 'SỈ' : 'LẺ'}</span>
+                                                    </div>
+                                                    ${o.customerPhone ? `<div class="text-[11px] text-stone-600 mt-0.5">📞 ${escapeHTML(o.customerPhone)}</div>` : ''}
+                                                    ${o.address ? `<div class="text-[11px] text-stone-500 mt-0.5">📍 ${escapeHTML(o.address)}</div>` : ''}
+                                                    ${o.note ? `<div class="text-[11px] text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md mt-1 border border-amber-200">📝 ${escapeHTML(o.note)}</div>` : ''}
+                                                </td>
+                                                <td class="p-3 min-w-[210px] space-y-1">
+                                                    ${itemsHtml}
+                                                    ${Number(o.shippingFee || 0) > 0 ? `<div class="text-[11px] text-stone-500">+ Ship: ${formatVND(o.shippingFee)}</div>` : ''}
+                                                    ${Number(o.discount || 0) > 0 ? `<div class="text-[11px] text-emerald-700">- Giảm giá: ${formatVND(o.discount)}</div>` : ''}
+                                                </td>
+                                                <td class="p-3 text-right whitespace-nowrap">
+                                                    <div class="text-sm font-extrabold text-stone-900">${formatVND(o.totalAmount)}</div>
+                                                </td>
+                                                <td class="p-3 text-center whitespace-nowrap">
+                                                    <button type="button" onclick="cycleOrderStatus('${o.id}')" title="Bấm để đổi trạng thái" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${st.badgeClass}">
+                                                        ${st.label}
                                                     </button>
-                                                    <button type="button" onclick="openOrderQrModal('${o.id}')" title="Hiện mã QR thanh toán" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800">
-                                                        <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                                                </td>
+                                                <td class="p-3 text-center whitespace-nowrap">
+                                                    <button type="button" onclick="toggleOrderPaymentStatus('${o.id}')" title="Bấm để đổi trạng thái thu tiền" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${isPaid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}">
+                                                        ${isPaid ? '✓ Đã thu' : 'Chưa thu'}
                                                     </button>
-                                                    <button type="button" onclick="printSingleOrderReceipt('${o.id}')" title="In phiếu giao hàng" class="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700">
-                                                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                                    </button>
-                                                    <button type="button" onclick="openOrderModal('${o.id}')" title="Sửa đơn hàng" class="p-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-leaf-800">
-                                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                                    </button>
-                                                    <button type="button" onclick="deleteOrder('${o.id}')" title="Xóa đơn hàng" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">
-                                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    `;
-                                }).join('')}
-                            </tbody>
-                        </table>
+                                                </td>
+                                                <td class="p-3 text-right whitespace-nowrap">
+                                                    <div class="inline-flex items-center gap-1">
+                                                        <button type="button" onclick="copyOrderZaloMessage('${o.id}')" title="Copy tin nhắn chốt đơn Zalo" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700"><i data-lucide="message-square" class="w-3.5 h-3.5"></i></button>
+                                                        <button type="button" onclick="openOrderQrModal('${o.id}')" title="Mã QR chuyển khoản" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i></button>
+                                                        <button type="button" onclick="printSingleOrderReceipt('${o.id}')" title="In phiếu giao hàng" class="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
+                                                        <button type="button" onclick="openOrderModal('${o.id}')" title="Sửa đơn" class="p-1.5 rounded-lg bg-leaf-50 hover:bg-leaf-100 text-leaf-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                                        <button type="button" onclick="deleteOrder('${o.id}')" title="Xóa đơn" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 `;
             } else {
-                // Dạng Thẻ Đầy Đủ Thông Tin (tối ưu cho điện thoại)
                 container.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        ${filtered.map((o, idx) => `
-                            <div class="bg-white rounded-2xl border ${o.paymentStatus === 'paid' ? 'border-stone-200' : 'border-rose-200'} p-4 shadow-2xs space-y-3 flex flex-col justify-between">
-                                <div class="space-y-2.5">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div>
-                                            <div class="flex items-center gap-1.5 flex-wrap">
-                                                <span class="text-xs font-extrabold text-stone-400">#${idx + 1}</span>
-                                                <h3 class="text-sm sm:text-base font-extrabold text-stone-900">${escapeHTML(o.customerName)}</h3>
-                                                ${o.customerType === 'wholesale' ? '<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[10px] font-extrabold">KHÁCH SỈ</span>' : ''}
+                        ${filtered.map(o => {
+                            const st = getOrderStatusMeta(o.status);
+                            const isPaid = o.paymentStatus === 'paid';
+                            return `
+                                <div class="bg-white rounded-2xl border ${isPaid ? 'border-stone-200' : 'border-rose-200'} p-4 shadow-2xs space-y-3 flex flex-col justify-between">
+                                    <div class="space-y-2">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <div class="flex items-center gap-1.5 flex-wrap">
+                                                    <span class="text-sm font-extrabold text-stone-900">${escapeHTML(o.customerName)}</span>
+                                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${o.customerType === 'wholesale' ? 'bg-purple-100 text-purple-900' : 'bg-stone-100 text-stone-600'}">${o.customerType === 'wholesale' ? 'KHÁCH SỈ' : 'KHÁCH LẺ'}</span>
+                                                </div>
+                                                <div class="text-[11px] font-semibold text-stone-500 mt-0.5">
+                                                    📅 ${formatDateVN(o.deliveryDate)} • ⏰ ${escapeHTML(o.deliveryTime || '08:00')}
+                                                </div>
                                             </div>
-                                            <div class="text-xs text-stone-500 font-semibold mt-0.5 flex items-center gap-2 flex-wrap">
-                                                <span>🕒 ${escapeHTML(o.deliveryTime || '08:00')} • ${formatDateVN(o.deliveryDate)}</span>
-                                                ${o.customerPhone ? `<a href="tel:${escapeHTML(o.customerPhone)}" class="text-leaf-800 font-bold">📞 ${escapeHTML(o.customerPhone)}</a>` : ''}
+                                            <div class="text-right">
+                                                <div class="text-base font-extrabold text-gac-700">${formatVND(o.totalAmount)}</div>
                                             </div>
                                         </div>
-                                        <button type="button" onclick="cycleOrderStatus('${o.id}')">
-                                            ${getOrderStatusBadgeHTML(o.status)}
-                                        </button>
-                                    </div>
 
-                                    ${o.address ? `<div class="text-xs text-stone-700 bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200/80">📍 ${escapeHTML(o.address)}</div>` : ''}
-
-                                    <div class="bg-cream-50 rounded-xl p-2.5 border border-cream-200 space-y-1 text-xs">
-                                        ${(o.items || []).map(it => `
-                                            <div class="flex items-center justify-between">
-                                                <span class="font-semibold text-stone-800">${escapeHTML(it.name)} <span class="text-stone-400">(${formatVND(it.unitPrice)})</span></span>
-                                                <span class="font-extrabold text-leaf-900">x${it.quantity} = ${formatVND(it.quantity * it.unitPrice)}</span>
+                                        ${(o.customerPhone || o.address) ? `
+                                            <div class="text-xs text-stone-600 bg-stone-50 p-2.5 rounded-xl border border-stone-200/80 space-y-0.5">
+                                                ${o.customerPhone ? `<div>📞 <strong>${escapeHTML(o.customerPhone)}</strong></div>` : ''}
+                                                ${o.address ? `<div>📍 ${escapeHTML(o.address)}</div>` : ''}
                                             </div>
-                                        `).join('')}
-                                        ${Number(o.shippingFee || 0) > 0 ? `<div class="flex justify-between text-stone-600 pt-1 border-t border-cream-200"><span>Phí ship:</span><span>+${formatVND(o.shippingFee)}</span></div>` : ''}
-                                        ${Number(o.discount || 0) > 0 ? `<div class="flex justify-between text-emerald-700"><span>Giảm giá:</span><span>-${formatVND(o.discount)}</span></div>` : ''}
+                                        ` : ''}
+
+                                        <div class="bg-cream-50 p-2.5 rounded-xl border border-cream-200 space-y-1 text-xs">
+                                            ${(o.items || []).map(it => `
+                                                <div class="flex items-center justify-between">
+                                                    <span class="font-semibold text-stone-800">• ${escapeHTML(it.name)}</span>
+                                                    <span class="font-extrabold text-leaf-900">x${it.quantity} = ${formatVND(Number(it.quantity) * Number(it.unitPrice))}</span>
+                                                </div>
+                                            `).join('')}
+                                            ${Number(o.shippingFee || 0) > 0 ? `<div class="flex justify-between text-[11px] text-stone-500 pt-1 border-t border-cream-200"><span>Phí ship</span><span>+${formatVND(o.shippingFee)}</span></div>` : ''}
+                                            ${Number(o.discount || 0) > 0 ? `<div class="flex justify-between text-[11px] text-emerald-700"><span>Giảm giá</span><span>-${formatVND(o.discount)}</span></div>` : ''}
+                                        </div>
+
+                                        ${o.note ? `<div class="text-xs text-amber-950 bg-amber-50 px-2.5 py-1.5 rounded-xl border border-amber-200">📝 ${escapeHTML(o.note)}</div>` : ''}
                                     </div>
 
-                                    ${o.note ? `<div class="text-xs text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">📝 <strong>Ghi chú:</strong> ${escapeHTML(o.note)}</div>` : ''}
-                                </div>
-
-                                <div class="pt-2.5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-base font-extrabold text-stone-900">${formatVND(o.totalAmount)}</span>
-                                        <button type="button" onclick="toggleOrderPaymentStatus('${o.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${o.paymentStatus === 'paid' ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'}">
-                                            ${o.paymentStatus === 'paid' ? '💰 Đã thu tiền' : '⏳ Chưa thu'}
-                                        </button>
-                                    </div>
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" onclick="copyOrderZaloMessage('${o.id}')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold">Zalo</button>
-                                        <button type="button" onclick="openOrderQrModal('${o.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">QR</button>
-                                        <button type="button" onclick="printSingleOrderReceipt('${o.id}')" class="p-1.5 rounded-xl bg-stone-100 text-stone-700"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
-                                        <button type="button" onclick="openOrderModal('${o.id}')" class="p-1.5 rounded-xl bg-leaf-50 text-leaf-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                                        <button type="button" onclick="deleteOrder('${o.id}')" class="p-1.5 rounded-xl bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    <div class="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="cycleOrderStatus('${o.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold ${st.badgeClass}">${st.label}</button>
+                                            <button type="button" onclick="toggleOrderPaymentStatus('${o.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-extrabold ${isPaid ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-50 text-rose-700 border-rose-200'}">${isPaid ? '✓ Đã thu' : 'Chưa thu'}</button>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" onclick="copyOrderZaloMessage('${o.id}')" title="Copy Zalo" class="p-2 rounded-xl bg-sky-50 text-sky-700"><i data-lucide="message-square" class="w-4 h-4"></i></button>
+                                            <button type="button" onclick="openOrderQrModal('${o.id}')" title="VietQR" class="p-2 rounded-xl bg-amber-50 text-amber-800"><i data-lucide="qr-code" class="w-4 h-4"></i></button>
+                                            <button type="button" onclick="printSingleOrderReceipt('${o.id}')" title="In phiếu" class="p-2 rounded-xl bg-stone-100 text-stone-700"><i data-lucide="printer" class="w-4 h-4"></i></button>
+                                            <button type="button" onclick="openOrderModal('${o.id}')" title="Sửa" class="p-2 rounded-xl bg-leaf-50 text-leaf-800"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                            <button type="button" onclick="deleteOrder('${o.id}')" title="Xóa" class="p-2 rounded-xl bg-rose-50 text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        `).join('')}
+                            `;
+                        }).join('')}
                     </div>
                 `;
             }
@@ -2021,13 +2133,12 @@
         function cycleOrderStatus(orderId) {
             const o = appState.orders.find(item => item.id === orderId);
             if (!o) return;
-            const seq = ['pending', 'making', 'delivered'];
-            const next = seq[(seq.indexOf(o.status) + 1) % seq.length];
-            o.status = next;
+            const orderFlow = ['pending', 'making', 'delivered'];
+            const nextIdx = (orderFlow.indexOf(o.status) + 1) % orderFlow.length;
+            o.status = orderFlow[nextIdx];
             saveAppState();
             refreshAllOrderDashboard();
-            const labels = { pending: 'Chờ làm', making: 'Đang làm', delivered: 'Đã giao' };
-            showToast(`Đã chuyển đơn "${o.customerName}" sang: ${labels[next]}`);
+            showToast(`Đã chuyển trạng thái đơn "${o.customerName}" sang: ${getOrderStatusMeta(o.status).label}`);
         }
 
         function toggleOrderPaymentStatus(orderId) {
@@ -2036,164 +2147,116 @@
             o.paymentStatus = o.paymentStatus === 'paid' ? 'unpaid' : 'paid';
             saveAppState();
             refreshAllOrderDashboard();
-            if (currentMainView === 'wholesale') renderWholesaleView();
-            if (currentMainView === 'finance') renderFinanceView();
-            showToast(o.paymentStatus === 'paid' ? `Đã xác nhận thu ${formatVND(o.totalAmount)} từ ${o.customerName}` : `Đã đánh dấu chưa thu tiền đơn ${o.customerName}`);
+            showToast(o.paymentStatus === 'paid' ? `Đã thu tiền đơn "${o.customerName}"!` : `Đã chuyển về Chưa thu tiền.`);
         }
 
         function deleteOrder(orderId) {
             const o = appState.orders.find(item => item.id === orderId);
             if (!o) return;
-            openConfirmModal(
-                'Xóa đơn hàng',
-                `Bạn chắc chắn muốn xóa đơn hàng của "${o.customerName}" (${formatVND(o.totalAmount)})?`,
-                () => {
-                    appState.orders = appState.orders.filter(item => item.id !== orderId);
-                    saveAppState();
-                    refreshAllOrderDashboard();
-                    showToast('Đã xóa đơn hàng.');
-                }
-            );
+            openConfirmModal('Xóa đơn hàng', `Bạn chắc chắn muốn xóa đơn của khách "${o.customerName}" (${formatVND(o.totalAmount)})?`, () => {
+                appState.orders = appState.orders.filter(item => item.id !== orderId);
+                saveAppState();
+                refreshAllOrderDashboard();
+                showToast('Đã xóa đơn hàng.');
+            });
         }
 
         function copyOrderZaloMessage(orderId) {
             const o = appState.orders.find(item => item.id === orderId);
             if (!o) return;
             const lines = [
-                `🌸 BÁNH DÀY GẤM THẢO - XÁC NHẬN ĐƠN HÀNG`,
-                `Khách hàng: ${o.customerName}`,
-                `Thời gian giao: ${o.deliveryTime || '08:00'} ngày ${formatDateVN(o.deliveryDate)}`,
+                `🌿 BÁNH DÀY GẤM THẢO - XÁC NHẬN ĐƠN HÀNG`,
+                `Khách hàng: ${o.customerName}${o.customerPhone ? ` (${o.customerPhone})` : ''}`,
+                `Giao ngày: ${formatDateVN(o.deliveryDate)} lúc ${o.deliveryTime || '08:00'}`,
                 o.address ? `Địa chỉ: ${o.address}` : '',
                 `-------------------------`,
-                ...(o.items || []).map(it => `• ${it.name} x${it.quantity} = ${formatVND(it.quantity * it.unitPrice)}`),
-                Number(o.shippingFee || 0) > 0 ? `• Phí ship: +${formatVND(o.shippingFee)}` : '',
+                ...(o.items || []).map(it => `• ${it.name}: ${it.quantity} x ${formatVND(it.unitPrice)} = ${formatVND(Number(it.quantity) * Number(it.unitPrice))}`),
+                Number(o.shippingFee || 0) > 0 ? `• Phí ship: ${formatVND(o.shippingFee)}` : '',
                 Number(o.discount || 0) > 0 ? `• Giảm giá: -${formatVND(o.discount)}` : '',
                 `-------------------------`,
-                `Tổng cộng: ${formatVND(o.totalAmount)} (${o.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Thanh toán khi nhận hàng'})`,
-                `Cảm ơn quý khách đã ủng hộ Bánh Dày Gấm Thảo ạ!`
+                `TỔNG CỘNG: ${formatVND(o.totalAmount)} (${o.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Thanh toán khi nhận hàng'})`,
+                o.note ? `Ghi chú: ${o.note}` : ''
             ].filter(Boolean);
-            copyTextToClipboard(lines.join('\n'), 'Đã copy tin nhắn xác nhận đơn để dán gửi Zalo!');
+            copyTextToClipboard(lines.join('\n'), 'Đã copy tin nhắn chốt đơn Zalo!');
+        }
+
+        function buildProductionSummaryTextForOrders(ordersList, titleLabel) {
+            const totals = {};
+            appState.products.forEach(p => {
+                totals[p.id] = { name: p.name, unit: p.unit || 'chiếc', qty: 0 };
+            });
+            ordersList.forEach(o => {
+                (o.items || []).forEach(it => {
+                    if (!totals[it.productId]) {
+                        totals[it.productId] = { name: it.name, unit: 'chiếc', qty: 0 };
+                    }
+                    totals[it.productId].qty += Number(it.quantity || 0);
+                });
+            });
+            const lines = [
+                `📊 ${titleLabel}`,
+                `Tổng số đơn: ${ordersList.length} đơn`,
+                `-------------------------`
+            ];
+            const items = Object.values(totals);
+            if (items.length === 0) {
+                lines.push('Chưa có sản phẩm nào.');
+            } else {
+                items.forEach(it => {
+                    lines.push(`• ${it.name}: ${it.qty} ${it.unit}`);
+                });
+            }
+            return lines.join('\n');
         }
 
         function copyKitchenSummaryText() {
             const scopedOrders = getScopedOrders();
-            const label = document.getElementById('production-scope-label')?.textContent || 'Hôm nay';
-            if (scopedOrders.length === 0) {
-                showToast('Chưa có đơn hàng nào để tổng hợp!', 'error');
-                return;
-            }
-            const map = {};
-            scopedOrders.forEach(o => {
-                (o.items || []).forEach(it => {
-                    map[it.name] = (map[it.name] || 0) + Number(it.quantity || 0);
-                });
-            });
-            const lines = [
-                `📋 BÁO CÁO SẢN LƯỢNG BÁNH - BÁNH DÀY GẤM THẢO (${label})`,
-                `Tổng cộng: ${scopedOrders.length} đơn hàng`,
-                `-------------------------`
-            ];
-            Object.entries(map).forEach(([name, qty]) => {
-                lines.push(`• ${name}: ${qty}`);
-            });
-            copyTextToClipboard(lines.join('\n'), 'Đã copy báo cáo tổng hợp sản lượng!');
-        }
-
-        function buildDateProductionAndSoakingReport(targetDateStr, labelPrefix) {
-            const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDateStr);
-            const qtyByProduct = {};
-            appState.products.forEach(p => {
-                qtyByProduct[p.id] = { id: p.id, name: p.name, unit: p.unit || 'chiếc', qty: 0 };
-            });
-
-            dayOrders.forEach(o => {
-                (o.items || []).forEach(it => {
-                    if (!qtyByProduct[it.productId]) {
-                        qtyByProduct[it.productId] = { id: it.productId, name: it.name, unit: 'chiếc', qty: 0 };
-                    }
-                    qtyByProduct[it.productId].qty += Number(it.quantity || 0);
-                });
-            });
-
-            const activeRows = Object.values(qtyByProduct).filter(r => r.qty > 0);
-            const totals = calculateSoakingFromProductMap(qtyByProduct);
-
-            const lines = [
-                `📊 BÁO SẢN LƯỢNG BÁNH - ${labelPrefix.toUpperCase()} (${formatDateVN(targetDateStr)})`,
-                `Bánh Dày Gấm Thảo • Tổng: ${dayOrders.length} đơn hàng`,
-                `-------------------------`
-            ];
-            if (activeRows.length === 0) {
-                lines.push(`(Chưa có đơn hàng nào cho ngày ${formatDateVN(targetDateStr)})`);
-            } else {
-                activeRows.forEach(r => {
-                    lines.push(`• ${r.name}: ${r.qty} ${r.unit}`);
-                });
-                lines.push(`-------------------------`);
-                lines.push(`🌾 DỰ TÍNH NGÂM GẠO & ĐỖ CHUẨN BỊ:`);
-                lines.push(`• Gạo nếp: ${(totals.totalRiceGram / 1000).toFixed(2)} kg`);
-                lines.push(`• Đỗ xanh: ${(totals.totalBeanGram / 1000).toFixed(2)} kg`);
-                if (totals.totalGacGram > 0) {
-                    lines.push(`• Ruột gấc: ${(totals.totalGacGram / 1000).toFixed(2)} kg (~${Math.ceil(totals.totalGacGram / 350)} quả)`);
-                }
-            }
-            return { dayOrders, activeRows, totals, text: lines.join('\n') };
+            const scopeLabel = document.getElementById('production-scope-label')?.textContent || 'Hôm nay';
+            const text = buildProductionSummaryTextForOrders(scopedOrders, `TỔNG HỢP SẢN LƯỢNG BÁNH - ${scopeLabel.toUpperCase()}`);
+            copyTextToClipboard(text, 'Đã copy bảng tổng hợp sản lượng!');
         }
 
         function copyTomorrowProductionText() {
             const tomorrowStr = getLocalDateString(1);
-            const report = buildDateProductionAndSoakingReport(tomorrowStr, 'Ngày mai');
-            if (report.dayOrders.length === 0) {
-                showToast(`Ngày mai (${formatDateVN(tomorrowStr)}) chưa có đơn hàng nào!`, 'error');
-                return;
-            }
-            copyTextToClipboard(report.text, `Đã copy báo cáo sản lượng & gạo đỗ ngày mai (${formatDateVN(tomorrowStr)})!`);
+            const tomorrowOrders = appState.orders.filter(o => o.deliveryDate === tomorrowStr);
+            const text = buildProductionSummaryTextForOrders(tomorrowOrders, `BÁO SẢN LƯỢNG BÁNH NGÀY MAI (${formatDateVN(tomorrowStr)})`);
+            copyTextToClipboard(text, 'Đã copy báo cáo sản lượng ngày mai!');
         }
 
         function openTomorrowProductionReport() {
             dailySheetDateOffset = 1;
-            document.getElementById('btn-sheet-today').classList.remove('hidden');
-            document.getElementById('btn-sheet-tomorrow').classList.remove('hidden');
-            document.getElementById('btn-sheet-copy').classList.remove('hidden');
-            document.getElementById('daily-sheet-title').textContent = 'Báo Sản Lượng Bánh Ngày Tiếp Theo';
-            renderDailySheetTable();
-            document.getElementById('daily-sheet-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+            openDailySheetModal(1);
         }
 
         // =========================================================================
         // 6. MODAL LÊN ĐƠN / SỬA ĐƠN HÀNG
         // =========================================================================
-        function openOrderModal(editOrderId = null, presetClientId = null) {
-            const modal = document.getElementById('order-modal');
-            const titleEl = document.getElementById('order-modal-title');
-            const clientSelect = document.getElementById('order-client-id');
+        function openOrderModal(orderId = null, prefillClientId = null) {
+            const o = orderId ? appState.orders.find(item => item.id === orderId) : null;
+            document.getElementById('order-modal-title').textContent = o ? 'Sửa Thông Tin Đơn Hàng' : 'Lên Đơn Hàng Mới';
+            document.getElementById('order-id').value = o ? o.id : '';
 
-            clientSelect.innerHTML = '<option value="">-- Chọn khách sỉ --</option>' +
+            // Đổ danh sách khách sỉ vào dropdown
+            const clientSelect = document.getElementById('order-client-id');
+            clientSelect.innerHTML = `<option value="">-- Chọn khách sỉ --</option>` +
                 appState.clients.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
 
-            const existingOrder = editOrderId ? appState.orders.find(o => o.id === editOrderId) : null;
-
-            if (existingOrder) {
-                titleEl.textContent = 'Chỉnh Sửa Đơn Hàng';
-                document.getElementById('order-id').value = existingOrder.id;
-                document.getElementById('order-customer-type').value = existingOrder.customerType || 'retail';
-                document.getElementById('order-client-id').value = existingOrder.clientId || '';
-                document.getElementById('order-customer-name').value = existingOrder.customerName || '';
-                document.getElementById('order-customer-phone').value = existingOrder.customerPhone || '';
-                document.getElementById('order-address').value = existingOrder.address || '';
-                document.getElementById('order-delivery-date').value = existingOrder.deliveryDate || getLocalDateString(0);
-                document.getElementById('order-delivery-time').value = existingOrder.deliveryTime || '08:00';
-                document.getElementById('order-shipping-fee').value = existingOrder.shippingFee || 0;
-                document.getElementById('order-discount').value = existingOrder.discount || 0;
-                document.getElementById('order-status').value = existingOrder.status || 'pending';
-                document.getElementById('order-payment-status').value = existingOrder.paymentStatus || 'unpaid';
-                document.getElementById('order-note').value = existingOrder.note || '';
+            if (o) {
+                document.getElementById('order-customer-type').value = o.customerType || 'retail';
+                document.getElementById('order-client-id').value = o.clientId || '';
+                document.getElementById('order-customer-name').value = o.customerName || '';
+                document.getElementById('order-customer-phone').value = o.customerPhone || '';
+                document.getElementById('order-address').value = o.address || '';
+                document.getElementById('order-delivery-date').value = o.deliveryDate || getLocalDateString(0);
+                document.getElementById('order-delivery-time').value = o.deliveryTime || '08:00';
+                document.getElementById('order-shipping-fee').value = Number(o.shippingFee || 0);
+                document.getElementById('order-discount').value = Number(o.discount || 0);
+                document.getElementById('order-status').value = o.status || 'pending';
+                document.getElementById('order-payment-status').value = o.paymentStatus || 'unpaid';
+                document.getElementById('order-note').value = o.note || '';
             } else {
-                titleEl.textContent = 'Lên Đơn Hàng Mới';
-                document.getElementById('order-id').value = '';
-                document.getElementById('order-customer-type').value = presetClientId ? 'wholesale' : 'retail';
-                document.getElementById('order-client-id').value = presetClientId || '';
+                document.getElementById('order-customer-type').value = prefillClientId ? 'wholesale' : 'retail';
+                document.getElementById('order-client-id').value = prefillClientId || '';
                 document.getElementById('order-customer-name').value = '';
                 document.getElementById('order-customer-phone').value = '';
                 document.getElementById('order-address').value = '';
@@ -2204,35 +2267,59 @@
                 document.getElementById('order-status').value = 'pending';
                 document.getElementById('order-payment-status').value = 'unpaid';
                 document.getElementById('order-note').value = '';
-                if (presetClientId) fillClientInfoToOrder();
+                if (prefillClientId) fillClientInfoToOrder();
             }
 
-            handleOrderCustomerTypeChange(existingOrder ? existingOrder.items : null);
-            modal.classList.remove('hidden');
+            handleOrderCustomerTypeChange(false);
+
+            const qtyMap = {};
+            if (o && Array.isArray(o.items)) {
+                o.items.forEach(it => {
+                    qtyMap[it.productId] = Number(it.quantity || 0);
+                });
+            }
+            renderOrderModalProductInputs(qtyMap);
+            recalculateOrderTotal();
+
+            document.getElementById('order-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeOrderModal() {
             document.getElementById('order-modal').classList.add('hidden');
         }
 
-        function handleOrderCustomerTypeChange(existingItems = null) {
+        function handleOrderCustomerTypeChange(rerenderItems = true) {
             const type = document.getElementById('order-customer-type').value;
-            const clientWrap = document.getElementById('wholesale-client-select-wrap');
-            if (type === 'wholesale') clientWrap.classList.remove('hidden');
-            else clientWrap.classList.add('hidden');
+            const wrap = document.getElementById('wholesale-client-select-wrap');
+            if (type === 'wholesale') wrap.classList.remove('hidden');
+            else wrap.classList.add('hidden');
 
-            const itemsContainer = document.getElementById('order-items-inputs');
-            const currentQuantities = {};
-            if (existingItems) {
-                existingItems.forEach(it => { currentQuantities[it.productId] = it.quantity; });
-            } else {
+            if (rerenderItems) {
+                const currentQuantities = {};
                 appState.products.forEach(p => {
-                    const inp = document.getElementById(`order-qty-${p.id}`);
-                    if (inp) currentQuantities[p.id] = Number(inp.value || 0);
+                    const el = document.getElementById(`order-qty-${p.id}`);
+                    if (el) currentQuantities[p.id] = Number(el.value || 0);
                 });
+                renderOrderModalProductInputs(currentQuantities);
+                recalculateOrderTotal();
             }
+        }
 
-            itemsContainer.innerHTML = appState.products.map(p => {
+        function fillClientInfoToOrder() {
+            const clientId = document.getElementById('order-client-id').value;
+            const c = appState.clients.find(item => item.id === clientId);
+            if (!c) return;
+            document.getElementById('order-customer-name').value = c.name || '';
+            document.getElementById('order-customer-phone').value = c.phone || '';
+            document.getElementById('order-address').value = c.address || '';
+        }
+
+        function renderOrderModalProductInputs(currentQuantities = {}) {
+            const itemsContainer = document.getElementById('order-items-inputs');
+            const type = document.getElementById('order-customer-type').value;
+
+            itemsContainer.innerHTML = appState.products.length > 0 ? appState.products.map(p => {
                 const price = type === 'wholesale' ? Number(p.wholesalePrice) : Number(p.retailPrice);
                 const qty = currentQuantities[p.id] || 0;
                 return `
@@ -2248,38 +2335,32 @@
                         </div>
                     </div>
                 `;
-            }).join('');
-
-            recalculateOrderTotal();
+            }).join('') : `
+                <div class="text-center py-3 text-xs text-stone-500 space-y-1.5">
+                    <div>Chưa có loại bánh nào trong danh mục.</div>
+                    <button type="button" onclick="closeOrderModal(); openSettingsModal();" class="px-3 py-1.5 rounded-xl bg-leaf-800 text-white font-bold">Thêm loại bánh ngay</button>
+                </div>
+            `;
         }
 
         function adjustOrderItemQty(productId, delta) {
-            const inp = document.getElementById(`order-qty-${productId}`);
-            if (!inp) return;
-            const next = Math.max(0, Number(inp.value || 0) + delta);
-            inp.value = next;
+            const input = document.getElementById(`order-qty-${productId}`);
+            if (!input) return;
+            const nextVal = Math.max(0, Number(input.value || 0) + delta);
+            input.value = nextVal;
             recalculateOrderTotal();
-        }
-
-        function fillClientInfoToOrder() {
-            const clientId = document.getElementById('order-client-id').value;
-            const client = appState.clients.find(c => c.id === clientId);
-            if (!client) return;
-            document.getElementById('order-customer-name').value = client.name || '';
-            document.getElementById('order-customer-phone').value = client.phone || '';
-            document.getElementById('order-address').value = client.address || '';
         }
 
         function recalculateOrderTotal() {
             const type = document.getElementById('order-customer-type').value;
             let subtotal = 0;
             appState.products.forEach(p => {
-                const qty = Number(document.getElementById(`order-qty-${p.id}`)?.value || 0);
+                const qty = Math.max(0, Number(document.getElementById(`order-qty-${p.id}`)?.value || 0));
                 const price = type === 'wholesale' ? Number(p.wholesalePrice) : Number(p.retailPrice);
                 subtotal += qty * price;
             });
-            const ship = Number(document.getElementById('order-shipping-fee')?.value || 0);
-            const discount = Number(document.getElementById('order-discount')?.value || 0);
+            const ship = Math.max(0, Number(document.getElementById('order-shipping-fee')?.value || 0));
+            const discount = Math.max(0, Number(document.getElementById('order-discount')?.value || 0));
             const total = Math.max(0, subtotal + ship - discount);
             document.getElementById('order-modal-total').textContent = formatVND(total);
             return total;
@@ -2287,49 +2368,51 @@
 
         function saveOrderForm(e) {
             e.preventDefault();
-            const type = document.getElementById('order-customer-type').value;
+            const id = document.getElementById('order-id').value;
+            const customerType = document.getElementById('order-customer-type').value;
             const items = [];
             appState.products.forEach(p => {
-                const qty = Number(document.getElementById(`order-qty-${p.id}`)?.value || 0);
+                const qty = Math.max(0, Number(document.getElementById(`order-qty-${p.id}`)?.value || 0));
                 if (qty > 0) {
-                    const unitPrice = type === 'wholesale' ? Number(p.wholesalePrice) : Number(p.retailPrice);
+                    const unitPrice = customerType === 'wholesale' ? Number(p.wholesalePrice) : Number(p.retailPrice);
                     items.push({
                         productId: p.id,
                         name: p.name,
                         quantity: qty,
-                        unitPrice: unitPrice
+                        unitPrice
                     });
                 }
             });
 
             if (items.length === 0) {
-                showToast('Vui lòng chọn ít nhất 1 loại bánh!', 'error');
+                showToast('Vui lòng chọn số lượng ít nhất 1 loại bánh!', 'error');
                 return;
             }
 
+            const shippingFee = Math.max(0, Number(document.getElementById('order-shipping-fee').value || 0));
+            const discount = Math.max(0, Number(document.getElementById('order-discount').value || 0));
             const totalAmount = recalculateOrderTotal();
-            const existingId = document.getElementById('order-id').value;
+
             const orderObj = {
-                id: existingId || generateId('ord'),
-                customerType: type,
-                clientId: type === 'wholesale' ? (document.getElementById('order-client-id').value || '') : '',
+                id: id || generateId('ord'),
+                customerType,
+                clientId: customerType === 'wholesale' ? document.getElementById('order-client-id').value : '',
                 customerName: document.getElementById('order-customer-name').value.trim(),
                 customerPhone: document.getElementById('order-customer-phone').value.trim(),
                 address: document.getElementById('order-address').value.trim(),
                 deliveryDate: document.getElementById('order-delivery-date').value,
-                deliveryTime: document.getElementById('order-delivery-time').value || '08:00',
-                items: items,
-                shippingFee: Number(document.getElementById('order-shipping-fee').value || 0),
-                discount: Number(document.getElementById('order-discount').value || 0),
-                totalAmount: totalAmount,
+                deliveryTime: document.getElementById('order-delivery-time').value,
+                items,
+                shippingFee,
+                discount,
+                totalAmount,
                 status: document.getElementById('order-status').value,
                 paymentStatus: document.getElementById('order-payment-status').value,
-                note: document.getElementById('order-note').value.trim(),
-                createdAt: new Date().toISOString()
+                note: document.getElementById('order-note').value.trim()
             };
 
-            if (existingId) {
-                const idx = appState.orders.findIndex(o => o.id === existingId);
+            if (id) {
+                const idx = appState.orders.findIndex(item => item.id === id);
                 if (idx !== -1) appState.orders[idx] = orderObj;
             } else {
                 appState.orders.unshift(orderObj);
@@ -2338,22 +2421,18 @@
             saveAppState();
             closeOrderModal();
             refreshAllOrderDashboard();
-            if (currentMainView === 'calculator') renderCalculatorView();
-            if (currentMainView === 'wholesale') renderWholesaleView();
-            if (currentMainView === 'finance') renderFinanceView();
-            showToast(existingId ? 'Đã cập nhật đơn hàng!' : 'Đã lên đơn hàng mới thành công!');
+            showToast(id ? 'Đã cập nhật đơn hàng!' : 'Đã lên đơn hàng mới thành công!');
         }
 
         // =========================================================================
-        // 7. BẢNG TỔNG HỢP SẢN LƯỢNG, IN PHIẾU ĐƠN LẺ & MÃ QR VIETQR
+        // 7. MODAL BẢNG TỔNG HỢP SẢN LƯỢNG, IN PHIẾU & MÃ QR VIETQR
         // =========================================================================
-        function openDailySheetModal() {
-            dailySheetDateOffset = currentDateScope === 'tomorrow' ? 1 : 0;
+        function openDailySheetModal(offset = 0) {
+            dailySheetDateOffset = offset;
             document.getElementById('btn-sheet-today').classList.remove('hidden');
             document.getElementById('btn-sheet-tomorrow').classList.remove('hidden');
             document.getElementById('btn-sheet-copy').classList.remove('hidden');
-            document.getElementById('daily-sheet-title').textContent = 'Bảng Tổng Hợp Sản Lượng Bánh';
-            renderDailySheetTable();
+            setDailySheetDateOffset(offset);
             document.getElementById('daily-sheet-modal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
         }
@@ -2364,107 +2443,98 @@
 
         function setDailySheetDateOffset(offset) {
             dailySheetDateOffset = offset;
-            document.getElementById('daily-sheet-title').textContent = offset === 1 ? 'Báo Sản Lượng Bánh Ngày Tiếp Theo' : 'Bảng Tổng Hợp Sản Lượng Bánh';
-            renderDailySheetTable();
+            const targetDate = getLocalDateString(offset);
+            const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
+            const label = offset === 0 ? 'HÔM NAY' : 'NGÀY MAI';
+
+            const btnToday = document.getElementById('btn-sheet-today');
+            const btnTomorrow = document.getElementById('btn-sheet-tomorrow');
+            btnToday.className = offset === 0
+                ? 'px-2.5 py-1.5 rounded-xl bg-leaf-800 text-white text-xs font-bold'
+                : 'px-2.5 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold';
+            btnTomorrow.className = offset === 1
+                ? 'px-2.5 py-1.5 rounded-xl bg-gac-600 text-white text-xs font-bold'
+                : 'px-2.5 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold';
+
+            document.getElementById('daily-sheet-title').textContent = `BÁO CÁO SẢN LƯỢNG BÁNH ${label}`;
+            document.getElementById('daily-sheet-subtitle').textContent = `Ngày giao: ${formatDateVN(targetDate)} • Tổng cộng ${dayOrders.length} đơn hàng`;
+
+            const productStats = {};
+            appState.products.forEach(p => {
+                productStats[p.id] = { id: p.id, name: p.name, unit: p.unit || 'chiếc', total: 0, retail: 0, wholesale: 0 };
+            });
+
+            let totalRevenue = 0;
+            dayOrders.forEach(o => {
+                totalRevenue += Number(o.totalAmount || 0);
+                (o.items || []).forEach(it => {
+                    if (!productStats[it.productId]) {
+                        productStats[it.productId] = { id: it.productId, name: it.name, unit: 'chiếc', total: 0, retail: 0, wholesale: 0 };
+                    }
+                    const q = Number(it.quantity || 0);
+                    productStats[it.productId].total += q;
+                    if (o.customerType === 'wholesale') productStats[it.productId].wholesale += q;
+                    else productStats[it.productId].retail += q;
+                });
+            });
+
+            const rows = Object.values(productStats);
+            const soaking = calculateSoakingFromProductMap(
+                rows.reduce((acc, r) => {
+                    acc[r.id] = { id: r.id, qty: r.total };
+                    return acc;
+                }, {})
+            );
+
+            document.getElementById('daily-sheet-content').innerHTML = `
+                <table class="w-full text-left border-collapse border border-stone-300 text-xs">
+                    <thead class="bg-stone-100">
+                        <tr>
+                            <th class="p-2.5 border border-stone-300 font-bold">Loại bánh</th>
+                            <th class="p-2.5 border border-stone-300 font-bold text-center">Khách lẻ</th>
+                            <th class="p-2.5 border border-stone-300 font-bold text-center">Khách sỉ</th>
+                            <th class="p-2.5 border border-stone-300 font-bold text-right">Tổng cần làm</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows.length > 0 ? rows.map(r => `
+                            <tr>
+                                <td class="p-2.5 border border-stone-300 font-bold">${escapeHTML(r.name)}</td>
+                                <td class="p-2.5 border border-stone-300 text-center">${r.retail}</td>
+                                <td class="p-2.5 border border-stone-300 text-center">${r.wholesale}</td>
+                                <td class="p-2.5 border border-stone-300 text-right font-extrabold text-leaf-900">${r.total} ${escapeHTML(r.unit)}</td>
+                            </tr>
+                        `).join('') : `<tr><td colspan="4" class="p-4 text-center text-stone-500">Chưa có danh mục loại bánh.</td></tr>`}
+                    </tbody>
+                </table>
+
+                <div class="grid grid-cols-3 gap-2 text-center bg-cream-50 p-3 rounded-2xl border border-cream-200 text-xs">
+                    <div>
+                        <div class="text-stone-500 font-semibold">Gạo nếp dự kiến</div>
+                        <div class="text-sm font-extrabold text-leaf-900 mt-0.5">${(soaking.totalRiceGram / 1000).toFixed(2)} kg</div>
+                    </div>
+                    <div>
+                        <div class="text-stone-500 font-semibold">Đỗ xanh dự kiến</div>
+                        <div class="text-sm font-extrabold text-amber-700 mt-0.5">${(soaking.totalBeanGram / 1000).toFixed(2)} kg</div>
+                    </div>
+                    <div>
+                        <div class="text-stone-500 font-semibold">Doanh thu dự kiến</div>
+                        <div class="text-sm font-extrabold text-gac-700 mt-0.5">${formatVND(totalRevenue)}</div>
+                    </div>
+                </div>
+            `;
         }
 
         function copyDailySheetText() {
             const targetDate = getLocalDateString(dailySheetDateOffset);
-            const label = dailySheetDateOffset === 1 ? 'Ngày mai' : 'Hôm nay';
-            const report = buildDateProductionAndSoakingReport(targetDate, label);
-            if (report.dayOrders.length === 0) {
-                showToast(`Không có đơn hàng nào cho ${label.toLowerCase()}!`, 'error');
-                return;
-            }
-            copyTextToClipboard(report.text, `Đã copy báo cáo sản lượng ${label.toLowerCase()}!`);
+            const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
+            const label = dailySheetDateOffset === 0 ? 'HÔM NAY' : 'NGÀY MAI';
+            const text = buildProductionSummaryTextForOrders(dayOrders, `BÁO SẢN LƯỢNG BÁNH ${label} (${formatDateVN(targetDate)})`);
+            copyTextToClipboard(text, 'Đã copy báo cáo sản lượng!');
         }
 
-        function renderDailySheetTable() {
-            const targetDate = getLocalDateString(dailySheetDateOffset);
-            document.getElementById('daily-sheet-subtitle').textContent = `Ngày giao hàng: ${formatDateVN(targetDate)} (${dailySheetDateOffset === 0 ? 'Hôm nay' : 'Ngày mai'})`;
-
-            const dayOrders = appState.orders.filter(o => o.deliveryDate === targetDate);
-            const summaryMap = {};
-            appState.products.forEach(p => {
-                summaryMap[p.id] = { id: p.id, name: p.name, unit: p.unit || 'chiếc', totalQty: 0, doneQty: 0, qty: 0 };
-            });
-
-            dayOrders.forEach(o => {
-                (o.items || []).forEach(it => {
-                    if (!summaryMap[it.productId]) {
-                        summaryMap[it.productId] = { id: it.productId, name: it.name, unit: 'chiếc', totalQty: 0, doneQty: 0, qty: 0 };
-                    }
-                    summaryMap[it.productId].totalQty += Number(it.quantity || 0);
-                    summaryMap[it.productId].qty += Number(it.quantity || 0);
-                    if (o.status === 'delivered') {
-                        summaryMap[it.productId].doneQty += Number(it.quantity || 0);
-                    }
-                });
-            });
-
-            const rows = Object.values(summaryMap).filter(r => r.totalQty > 0);
-            const soakingTotals = calculateSoakingFromProductMap(summaryMap);
-            const contentEl = document.getElementById('daily-sheet-content');
-
-            if (rows.length === 0) {
-                contentEl.innerHTML = `<div class="p-6 text-center text-xs text-stone-500 bg-stone-50 rounded-2xl">Không có bánh nào cần làm cho ngày ${formatDateVN(targetDate)}.</div>`;
-                return;
-            }
-
-            contentEl.innerHTML = `
-                <table class="w-full text-left border-collapse rounded-2xl overflow-hidden border border-stone-200">
-                    <thead class="bg-leaf-900 text-white text-xs">
-                        <tr>
-                            <th class="p-3">Loại bánh</th>
-                            <th class="p-3 text-center">Tổng cần làm</th>
-                            <th class="p-3 text-center">Đã giao</th>
-                            <th class="p-3 text-center">Còn lại</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-200 text-xs sm:text-sm">
-                        ${rows.map(r => `
-                            <tr>
-                                <td class="p-3 font-bold text-stone-900">${escapeHTML(r.name)}</td>
-                                <td class="p-3 text-center font-extrabold text-leaf-800">${r.totalQty} ${escapeHTML(r.unit)}</td>
-                                <td class="p-3 text-center font-semibold text-emerald-700">${r.doneQty}</td>
-                                <td class="p-3 text-center font-extrabold text-gac-600">${Math.max(0, r.totalQty - r.doneQty)}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-
-                <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center">
-                    <div>
-                        <div class="text-[11px] font-bold text-amber-900">Gạo nếp cần ngâm</div>
-                        <div class="text-sm sm:text-base font-extrabold text-stone-900 mt-0.5">${(soakingTotals.totalRiceGram / 1000).toFixed(2)} kg</div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-bold text-amber-900">Đỗ xanh cần ngâm</div>
-                        <div class="text-sm sm:text-base font-extrabold text-amber-800 mt-0.5">${(soakingTotals.totalBeanGram / 1000).toFixed(2)} kg</div>
-                    </div>
-                    <div>
-                        <div class="text-[11px] font-bold text-amber-900">Ruột gấc tươi</div>
-                        <div class="text-sm sm:text-base font-extrabold text-gac-700 mt-0.5">${(soakingTotals.totalGacGram / 1000).toFixed(2)} kg</div>
-                    </div>
-                </div>
-
-                <div class="space-y-2 pt-1">
-                    <div class="text-xs font-extrabold text-stone-800">Danh sách chi tiết ${dayOrders.length} đơn trong ngày:</div>
-                    <div class="divide-y divide-stone-200 border border-stone-200 rounded-xl overflow-hidden text-xs">
-                        ${dayOrders.map((o, i) => `
-                            <div class="p-2.5 flex justify-between gap-2 bg-stone-50/60">
-                                <div>
-                                    <strong>${i + 1}. ${escapeHTML(o.customerName)}</strong> (${escapeHTML(o.deliveryTime || '08:00')})
-                                    ${o.note ? `<span class="text-amber-800 italic"> - [${escapeHTML(o.note)}]</span>` : ''}
-                                </div>
-                                <div class="font-bold text-leaf-900 text-right">
-                                    ${(o.items || []).map(it => `${it.name} x${it.quantity}`).join(', ')}
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
+        function printDailySheet() {
+            window.print();
         }
 
         function printSingleOrderReceipt(orderId) {
@@ -2499,16 +2569,18 @@
                                     <td class="p-2 border border-stone-300 font-semibold">${escapeHTML(it.name)}</td>
                                     <td class="p-2 border border-stone-300 text-center font-bold">${it.quantity}</td>
                                     <td class="p-2 border border-stone-300 text-right">${formatVND(it.unitPrice)}</td>
-                                    <td class="p-2 border border-stone-300 text-right font-bold">${formatVND(it.quantity * it.unitPrice)}</td>
+                                    <td class="p-2 border border-stone-300 text-right font-bold">${formatVND(Number(it.quantity) * Number(it.unitPrice))}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
                     </table>
-                    <div class="text-right space-y-1 font-bold">
-                        ${Number(o.shippingFee || 0) > 0 ? `<div>Phí ship: +${formatVND(o.shippingFee)}</div>` : ''}
-                        ${Number(o.discount || 0) > 0 ? `<div>Giảm giá: -${formatVND(o.discount)}</div>` : ''}
-                        <div class="text-base font-extrabold text-leaf-900">TỔNG THANH TOÁN: ${formatVND(o.totalAmount)}</div>
-                        <div class="text-xs text-stone-500">(${o.paymentStatus === 'paid' ? 'ĐÃ THANH TOÁN' : 'THU TIỀN KHI GIAO HÀNG'})</div>
+                    <div class="text-right space-y-1 text-xs">
+                        ${Number(o.shippingFee || 0) > 0 ? `<div>Phí giao hàng: <strong>+${formatVND(o.shippingFee)}</strong></div>` : ''}
+                        ${Number(o.discount || 0) > 0 ? `<div>Giảm giá: <strong>-${formatVND(o.discount)}</strong></div>` : ''}
+                        <div class="text-base font-extrabold text-gac-700 pt-1">TỔNG CỘNG: ${formatVND(o.totalAmount)}</div>
+                        <div class="font-bold ${o.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-rose-600'}">
+                            ${o.paymentStatus === 'paid' ? '✓ ĐÃ THANH TOÁN' : 'THANH TOÁN KHI NHẬN HÀNG'}
+                        </div>
                     </div>
                 </div>
             `;
@@ -2516,22 +2588,18 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function printDailySheet() {
-            window.print();
-        }
-
         function openOrderQrModal(orderId) {
             const o = appState.orders.find(item => item.id === orderId);
             if (!o) return;
-            const body = document.getElementById('qr-modal-body');
             const bank = appState.bank || {};
+            const body = document.getElementById('qr-modal-body');
 
             if (!bank.accountNo) {
                 body.innerHTML = `
-                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
-                        <p class="font-bold">Bạn chưa cài đặt số tài khoản ngân hàng!</p>
-                        <p>Hãy vào mục <strong>Cài đặt & Đồng bộ</strong> để nhập số tài khoản nhận tiền tự động.</p>
-                        <button type="button" onclick="closeQrModal(); openSettingsModal();" class="px-3 py-1.5 rounded-xl bg-leaf-800 text-white font-bold">Mở Cài Đặt ngay</button>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2">
+                        <div class="font-bold">Chưa cài đặt số tài khoản ngân hàng!</div>
+                        <p>Hãy vào mục <strong>Cài đặt & Đồng bộ</strong> để nhập số tài khoản nhận tiền VietQR.</p>
+                        <button type="button" onclick="closeQrModal(); openSettingsModal();" class="px-3.5 py-2 rounded-xl bg-leaf-800 text-white font-bold">Mở Cài đặt ngay</button>
                     </div>
                 `;
             } else {
@@ -2666,13 +2734,7 @@
             document.getElementById('calc-total-rice').textContent = `${riceKg.toFixed(2)} kg`;
             document.getElementById('calc-rice-note').textContent = riceKg > 0 ? `Tương đương ${Math.round(totals.totalRiceGram).toLocaleString('vi-VN')}g gạo nếp` : 'Ngâm 6–8 tiếng trước khi đồ';
             document.getElementById('calc-total-bean').textContent = `${beanKg.toFixed(2)} kg`;
-            document.getElementById('calc-bean-note').textContent = beanKg > 0 ? `Tương đương ${Math.round(totals.totalBeanGram).toLocaleString('vi-VN')}g đỗ xát` : 'Ngâm nước ấm 3–4 tiếng';
-            document.getElementById('calc-total-gac').textContent = `${gacKg.toFixed(2)} kg`;
-            document.getElementById('calc-gac-note').textContent = `Khoảng ${Math.ceil(totals.totalGacGram / 350)} quả gấc trung bình`;
-            document.getElementById('calc-total-units').textContent = `${totals.totalUnits} sp`;
-            document.getElementById('calc-scope-desc').textContent = scopeDesc;
-
-            tbody.innerHTML = appState.products.map(p => {
+            tbody.innerHTML = appState.products.length > 0 ? appState.products.map(p => {
                 const qty = qtyByProduct[p.id]?.qty || 0;
                 const ratio = getProductRecipeRatio(p.id);
                 const rowRiceKg = (qty * Number(ratio.riceGram || 0)) / 1000;
@@ -2700,7 +2762,13 @@
                         </td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') : `
+                <tr>
+                    <td colspan="6" class="p-6 text-center text-xs text-stone-500">
+                        Chưa có loại bánh nào. Bấm <button type="button" onclick="openSettingsModal()" class="text-leaf-800 font-bold underline">Cài đặt & Đồng bộ</button> để thêm loại bánh và định mức ngâm gạo đỗ.
+                    </td>
+                </tr>
+            `;
 
             if (window.lucide) lucide.createIcons();
         }
@@ -3219,7 +3287,7 @@
 
             document.getElementById('setting-bank-id').value = appState.bank?.bankId || 'VCB';
             document.getElementById('setting-bank-account').value = appState.bank?.accountNo || '';
-            document.getElementById('setting-bank-owner').value = appState.bank?.accountName || 'BANH DAY GAM THAO';
+            document.getElementById('setting-bank-owner').value = appState.bank?.accountName || '';
 
             document.getElementById('setting-github-token').value = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
             const savedFbCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
@@ -3238,67 +3306,6 @@
 
         function closeSettingsModal() {
             document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        function renderSettingsProductsList() {
-            const list = document.getElementById('settings-products-list');
-            list.innerHTML = tempSettingsProducts.map((p, idx) => `
-                <div class="grid grid-cols-12 gap-1.5 items-center bg-stone-50 p-2 rounded-xl border border-stone-200">
-                    <input type="text" value="${escapeHTML(p.name)}" onchange="tempSettingsProducts[${idx}].name = this.value" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none">
-                    <input type="number" value="${p.retailPrice}" step="500" onchange="tempSettingsProducts[${idx}].retailPrice = Number(this.value)" class="col-span-3 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none">
-                    <input type="number" value="${p.wholesalePrice}" step="500" onchange="tempSettingsProducts[${idx}].wholesalePrice = Number(this.value)" class="col-span-3 px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-bold outline-none">
-                    <button type="button" onclick="removeProductRow(${idx})" class="col-span-1 flex justify-center text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            `).join('');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function addNewProductRow() {
-            tempSettingsProducts.push({
-                id: generateId('prod'),
-                name: 'Loại bánh mới',
-                retailPrice: 12000,
-                wholesalePrice: 9500,
-                unit: 'chiếc'
-            });
-            renderSettingsProductsList();
-        }
-
-        function removeProductRow(idx) {
-            if (tempSettingsProducts.length <= 1) {
-                showToast('Phải giữ lại ít nhất 1 loại bánh!', 'error');
-                return;
-            }
-            tempSettingsProducts.splice(idx, 1);
-            renderSettingsProductsList();
-        }
-
-        async function saveSettings() {
-            appState.products = tempSettingsProducts.filter(p => p.name.trim());
-            appState.products.forEach(p => getProductRecipeRatio(p.id));
-            appState.bank = {
-                bankId: document.getElementById('setting-bank-id').value,
-                accountNo: document.getElementById('setting-bank-account').value.trim(),
-                accountName: document.getElementById('setting-bank-owner').value.trim().toUpperCase()
-            };
-
-            const ghToken = document.getElementById('setting-github-token').value.trim();
-            const fbRaw = document.getElementById('setting-firebase-config').value.trim();
-            const isFbVisible = !document.getElementById('cloud-panel-firebase').classList.contains('hidden');
-
-            if (isFbVisible && fbRaw) {
-                await initFirebaseCloudSync(fbRaw, true);
-            } else if (!isFbVisible && ghToken) {
-                await initGithubCloudSync(ghToken, true);
-            }
-
-            saveAppState();
-            closeSettingsModal();
-            refreshAllOrderDashboard();
-            if (currentMainView === 'calculator') renderCalculatorView();
-            showToast('Đã lưu toàn bộ cài đặt!');
         }
 
         function exportBackupJSON() {
@@ -3333,6 +3340,24 @@
             reader.readAsText(file);
         }
 
+        function resetAllAppData() {
+            openConfirmModal(
+                'Xóa sạch toàn bộ dữ liệu',
+                'Hành động này sẽ xóa hết toàn bộ đơn hàng, khách sỉ, thu chi, kho nguyên liệu và danh mục bánh về trạng thái trống hoàn toàn. Bạn chắc chắn chứ?',
+                () => {
+                    appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    saveAppState();
+                    closeSettingsModal();
+                    refreshAllOrderDashboard();
+                    updateInventoryAlertBadge();
+                    if (currentMainView === 'calculator') renderCalculatorView();
+                    if (currentMainView === 'wholesale') renderWholesaleView();
+                    if (currentMainView === 'finance') renderFinanceView();
+                    if (currentMainView === 'inventory') renderInventoryView();
+                    showToast('Đã xóa sạch toàn bộ dữ liệu về trống!');
+                }
+            );
+        }
         // =========================================================================
         // 13. GẮN HÀM RA WINDOW & KHỞI CHẠY ỨNG DỤNG
         // =========================================================================
@@ -3407,6 +3432,7 @@
             copyMobileMagicSyncLink,
             exportBackupJSON,
             importBackupJSON,
+            resetAllAppData,
             closeConfirmModal
         });
 

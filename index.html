@@ -1273,9 +1273,6 @@
         }
 
         let appState = loadAppState();
-        if (['banh-day-gam-thao', 'banh-day-gam-thao-4b9e5'].includes(parseFirebaseConfigInput(appState.firebase.configRaw)?.projectId)) {
-            appState.firebase.configRaw = '';
-        }
         let currentMainView = 'orders';
         let currentDateScope = 'today';
         let currentStatusTab = 'all';
@@ -1419,7 +1416,7 @@
             }
         }
 
-        function cleanupFirebaseRuntime() {
+        async function cleanupFirebaseRuntime() {
             clearTimeout(fbRuntime.pushTimer);
             if (typeof fbRuntime.unsubscribe === 'function') {
                 try { fbRuntime.unsubscribe(); } catch (_) {}
@@ -1430,7 +1427,7 @@
             if (fbRuntime.app) {
                 const oldApp = fbRuntime.app;
                 fbRuntime.app = null;
-                try { oldApp.delete().catch(() => {}); } catch (_) {}
+                try { await oldApp.delete(); } catch (_) {}
             }
         }
 
@@ -1464,8 +1461,19 @@
             if (showFeedback) showToast(detail, 'error');
         }
 
+        function getShopFirebaseApp(config) {
+            const name = 'gamthao_' + (config.projectId || config.databaseURL);
+            return firebase.apps.find(app => app.name === name) || firebase.initializeApp(config, name);
+        }
+
+        function setConnectionControlsBusy(busy) {
+            for (const action of ['connectAndSaveFirebase()', 'disconnectFirebase()']) {
+                document.querySelector('[onclick="' + action + '"]').disabled = busy;
+            }
+        }
+
         async function initFirebaseConnection(showFeedback = false, password = null) {
-            cleanupFirebaseRuntime();
+            await cleanupFirebaseRuntime();
             const parsedCfg = parseFirebaseConfigInput(appState.firebase?.configRaw);
             if (!parsedCfg) {
                 updateFirebaseStatusUI('error', 'Cấu hình Firebase không hợp lệ');
@@ -1481,15 +1489,26 @@
 
             try {
                 updateFirebaseStatusUI('syncing');
-                const appName = 'gamthao_' + Date.now();
-                const app = firebase.initializeApp(parsedCfg, appName);
+                const app = getShopFirebaseApp(parsedCfg);
                 fbRuntime.app = app;
                 fbRuntime.projectLabel = parsedCfg.projectId || 'Firebase';
 
                 if (appState.firebase.email) {
                     const auth = app.auth();
-                    await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
-                    await auth.signInWithEmailAndPassword(appState.firebase.email, password);
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                    if (password) {
+                        await auth.signInWithEmailAndPassword(appState.firebase.email, password);
+                    } else {
+                        const user = await new Promise((resolve, reject) => {
+                            const unsubscribe = auth.onAuthStateChanged(user => {
+                                unsubscribe();
+                                resolve(user);
+                            }, reject);
+                        });
+                        if (user?.email?.toLowerCase() !== appState.firebase.email.toLowerCase()) {
+                            throw new Error('Mở Cài đặt để đăng nhập tài khoản cửa hàng trên máy này.');
+                        }
+                    }
                 }
                 const modePref = appState.firebase?.mode || 'auto';
                 const useRTDB = modePref === 'rtdb' || (modePref === 'auto' && Boolean(parsedCfg.databaseURL));
@@ -1535,7 +1554,7 @@
                 return true;
             } catch (err) {
                 reportFirebaseError('Kết nối', err, showFeedback);
-                cleanupFirebaseRuntime();
+                await cleanupFirebaseRuntime();
                 return false;
             }
         }
@@ -1603,21 +1622,34 @@
             const email = document.getElementById('firebase-email').value.trim();
             const passwordField = document.getElementById('firebase-password');
             const password = passwordField.value;
-            if (!email || !password) {
-                showToast('Nhập email và mật khẩu của tài khoản cửa hàng trong Firebase Authentication.', 'warning');
+            if (!email) {
+                showToast('Nhập email của tài khoản cửa hàng.', 'warning');
                 return;
             }
             passwordField.value = '';
             appState.firebase = { configRaw: raw, mode, roomId, email };
             saveAppState(true);
-            const button = document.querySelector('[onclick="connectAndSaveFirebase()"]');
-            button.disabled = true;
+            setConnectionControlsBusy(true);
             try { await initFirebaseConnection(true, password); }
-            finally { button.disabled = false; }
+            finally { setConnectionControlsBusy(false); }
         }
 
-        function disconnectFirebase() {
-            cleanupFirebaseRuntime();
+        async function disconnectFirebase() {
+            setConnectionControlsBusy(true);
+            try {
+                const config = parseFirebaseConfigInput(appState.firebase.configRaw);
+                if (config && appState.firebase.email) {
+                    const app = fbRuntime.app || getShopFirebaseApp(config);
+                    fbRuntime.app = app;
+                    await app.auth().signOut();
+                }
+                await cleanupFirebaseRuntime();
+            } catch (err) {
+                reportFirebaseError('Đăng xuất', err, true);
+                return;
+            } finally {
+                setConnectionControlsBusy(false);
+            }
             appState.firebase.configRaw = '';
             document.getElementById('setting-firebase-config').value = '';
             saveAppState(true);
@@ -4149,10 +4181,9 @@
             applyMobilePreferences();
             setDateScope('today');
             updateFirebaseStatusUI('idle');
-            if (appState.firebase.email && hasFirebaseConfig()) {
-                updateFirebaseStatusUI('error', 'Mở Cài đặt và đăng nhập lại để đồng bộ');
-            } else if (hasFirebaseConfig()) {
-                initFirebaseConnection(false);
+            if (hasFirebaseConfig()) {
+                setConnectionControlsBusy(true);
+                initFirebaseConnection(false).finally(() => setConnectionControlsBusy(false));
             }
             lucide.createIcons();
         });

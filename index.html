@@ -134,6 +134,10 @@
                     <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
                     <span>Lên đơn mới</span>
                 </button>
+            </div>
+        </div>
+    </header>
+
     <!-- THANH ĐIỀU HƯỚNG CHÍNH (ĐƠN HÀNG & BẾP vs KHÁCH SỈ & CÔNG NỢ vs KHO & THU CHI) -->
     <nav class="bg-white border-b border-stone-200 sticky top-16 z-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 sm:gap-2 py-2 overflow-x-auto no-scrollbar">
@@ -604,6 +608,112 @@
                         <label class="block text-xs font-semibold text-stone-700 mb-1">Ghi chú cho bếp / Shipper</label>
                         <input type="text" id="order-note" placeholder="VD: Cắt sẵn miếng vừa ăn, thêm nhiều hành phi, gọi trước 15p..." class="w-full px-3.5 py-2 rounded-xl bg-sticky-50/50 border border-stone-300 focus:bg-white focus:border-leaf-700 outline-none text-sm">
                     </div>
+                </div>
+
+                <!-- 2. Chọn loại bánh & số lượng -->
+                <div class="space-y-3 pt-4 border-t border-stone-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-leaf-700 flex items-center gap-1.5">
+                            <i data-lucide="shopping-basket" class="w-3.5 h-3.5"></i>
+                            <span>2. Chọn loại bánh & số lượng</span>
+                        </div>
+                        <span id="price-tier-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-leaf-100 text-leaf-800">
+                            Đang áp dụng: Bảng giá Lẻ
+                        </span>
+                    </div>
+                    <div id="order-products-list" class="space-y-2"></div>
+                </div>
+
+                <!-- 3. Thanh toán & Trạng thái đơn -->
+                <div class="space-y-3 pt-4 border-t border-stone-200">
+                    <div class="text-xs font-bold uppercase tracking-wider text-leaf-700 flex items-center gap-1.5">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                        <span>3. Thanh toán & Trạng thái</span>
+                    </div>
+
+                    <div class="bg-sticky-50 p-3.5 rounded-2xl border border-stone-200 space-y-3">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-semibold text-stone-600">Tổng tiền đơn hàng:</span>
+                            <span id="order-total-display" class="text-lg font-extrabold text-leaf-800">0đ</span>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <label for="order-paid-amount" class="text-xs font-semibold text-stone-700">Khách đã cọc / thanh toán (đ):</label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="order-paid-amount" min="0" step="1000" value="0" oninput="recalculateOrderModalTotals()" class="w-36 px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-right font-bold text-stone-900 text-sm outline-none focus:border-leaf-700">
+                                <button type="button" onclick="fillFullPaidAmount()" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap">
+                                    Thu đủ
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-sm pt-2 border-t border-dashed border-stone-300">
+                            <span class="font-semibold text-stone-600">Còn phải thu:</span>
+                            <span id="order-remaining-display" class="text-base font-extrabold text-gac-600">0đ</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="font-semibold text-stone-700 mr-1">Trạng thái:</span>
+                        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer font-bold text-amber-900">
+                            <input type="radio" name="order-status" value="pending" checked class="accent-amber-600">
+                            <span>⏳ Chờ làm</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-leaf-50 border border-leaf-200 cursor-pointer font-bold text-leaf-800">
+                            <input type="radio" name="order-status" value="delivered" class="accent-leaf-700">
+                            <span>✅ Đã giao</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gac-50 border border-gac-500/30 cursor-pointer font-bold text-gac-600">
+                            <input type="radio" name="order-status" value="cancelled" class="accent-gac-600">
+                            <span>❌ Đã hủy</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-stone-200 flex items-center justify-end gap-2 sticky bottom-0 bg-white pb-1">
+                    <button type="button" onclick="closeOrderModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-sm font-bold shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Lưu Đơn Hàng</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CÀI ĐẶT DANH MỤC BÁNH, DI ĐỘNG, NGÂN HÀNG & FIREBASE         -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-40 hidden bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-3xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 max-h-[94vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-leaf-800 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-leaf-200"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Cài Đặt Bếp, Giá Bánh & Đồng Bộ Dữ Liệu</h3>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-leaf-700 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- 1. Danh mục bánh, giá Lẻ/Sỉ, định mức ngâm gạo đỗ & gia vị -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="font-bold text-stone-900 text-sm sm:text-base flex items-center gap-1.5">
+                                <span class="text-leaf-700">🍡</span> Danh mục bánh, Giá Lẻ/Sỉ & Định mức nguyên liệu
+                            </h4>
+                            <p class="text-xs text-stone-500">Thiết lập giá bán, lượng gạo nếp/đỗ xanh cần ngâm và gia vị riêng cho từng loại bánh.</p>
+                        </div>
+                        <button type="button" onclick="addNewProductRow()" class="px-3 py-1.5 rounded-xl bg-leaf-100 hover:bg-leaf-200 text-leaf-900 text-xs font-bold flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Thêm loại bánh</span>
+                        </button>
+                    </div>
+                    <div id="settings-products-container" class="space-y-3"></div>
                 </div>
 
                 <!-- 2. Cài đặt hiển thị & Thao tác trên thiết bị di động -->

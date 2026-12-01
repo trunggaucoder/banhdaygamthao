@@ -10,6 +10,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Firebase Compat SDKs (Firestore & Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <!-- Google Fonts: Be Vietnam Pro -->
@@ -815,6 +816,15 @@
                             </div>
                         </div>
 
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="text-xs font-bold">Email cửa hàng
+                                <input id="firebase-email" type="email" autocomplete="username" class="w-full rounded-xl border px-3 py-2">
+                            </label>
+                            <label class="text-xs font-bold">Mật khẩu Firebase
+                                <input id="firebase-password" type="password" autocomplete="current-password" class="w-full rounded-xl border px-3 py-2">
+                            </label>
+                        </div>
+
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="connectAndSaveFirebase()" class="px-3.5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                                 <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
@@ -1262,20 +1272,9 @@
             };
         }
 
-        const SHOP_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyAsPj-xa7HB3VSP9T2xvCK5SgTUDvavtUY",
-            authDomain: "banh-day-gam-thao-4b9e5.firebaseapp.com",
-            projectId: "banh-day-gam-thao-4b9e5",
-            storageBucket: "banh-day-gam-thao-4b9e5.firebasestorage.app",
-            messagingSenderId: "666388508559",
-            appId: "1:666388508559:web:6512139e386d4e1c0325fa"
-        };
-
         let appState = loadAppState();
-        // Chờ chủ cửa hàng xác nhận trước khi đồng bộ sang dự án mới.
-        if (parseFirebaseConfigInput(appState.firebase.configRaw)?.projectId === 'banh-day-gam-thao') {
+        if (['banh-day-gam-thao', 'banh-day-gam-thao-4b9e5'].includes(parseFirebaseConfigInput(appState.firebase.configRaw)?.projectId)) {
             appState.firebase.configRaw = '';
-            appState.firebase.mode = 'firestore';
         }
         let currentMainView = 'orders';
         let currentDateScope = 'today';
@@ -1465,7 +1464,7 @@
             if (showFeedback) showToast(detail, 'error');
         }
 
-        async function initFirebaseConnection(showFeedback = false) {
+        async function initFirebaseConnection(showFeedback = false, password = null) {
             cleanupFirebaseRuntime();
             const parsedCfg = parseFirebaseConfigInput(appState.firebase?.configRaw);
             if (!parsedCfg) {
@@ -1487,6 +1486,11 @@
                 fbRuntime.app = app;
                 fbRuntime.projectLabel = parsedCfg.projectId || 'Firebase';
 
+                if (appState.firebase.email) {
+                    const auth = app.auth();
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                    await auth.signInWithEmailAndPassword(appState.firebase.email, password);
+                }
                 const modePref = appState.firebase?.mode || 'auto';
                 const useRTDB = modePref === 'rtdb' || (modePref === 'auto' && Boolean(parsedCfg.databaseURL));
                 const roomId = getFirebaseRoomId();
@@ -1514,7 +1518,7 @@
                 } else {
                     fbRuntime.engine = 'firestore';
                     const docRef = app.firestore().collection('banh_day_gam_thao').doc(roomId);
-                    const snap = await docRef.get();
+                    const snap = await docRef.get({source: 'server'});
                     if (snap.exists) {
                         applyRemoteFirebaseData(snap.data());
                     } else {
@@ -1596,9 +1600,20 @@
                 showToast('Vui lòng dán đoạn mã firebaseConfig trước khi kết nối!', 'warning');
                 return;
             }
-            appState.firebase = { configRaw: raw, mode, roomId };
+            const email = document.getElementById('firebase-email').value.trim();
+            const passwordField = document.getElementById('firebase-password');
+            const password = passwordField.value;
+            if (!email || !password) {
+                showToast('Nhập email và mật khẩu của tài khoản cửa hàng trong Firebase Authentication.', 'warning');
+                return;
+            }
+            passwordField.value = '';
+            appState.firebase = { configRaw: raw, mode, roomId, email };
             saveAppState(true);
-            await initFirebaseConnection(true);
+            const button = document.querySelector('[onclick="connectAndSaveFirebase()"]');
+            button.disabled = true;
+            try { await initFirebaseConnection(true, password); }
+            finally { button.disabled = false; }
         }
 
         function disconnectFirebase() {
@@ -3910,7 +3925,8 @@
             document.getElementById('setting-bank-account').value = appState.bank?.accountNo || '';
             document.getElementById('setting-bank-owner').value = appState.bank?.accountName || '';
 
-            document.getElementById('setting-firebase-config').value = appState.firebase.configRaw || JSON.stringify(SHOP_FIREBASE_CONFIG, null, 2);
+            document.getElementById('firebase-email').value = appState.firebase.email || '';
+            document.getElementById('setting-firebase-config').value = appState.firebase.configRaw || '';
             document.getElementById('setting-firebase-mode').value = hasFirebaseConfig() ? appState.firebase.mode : 'firestore';
             document.getElementById('setting-firebase-room').value = appState.firebase?.roomId || 'banh-day-gam-thao';
 
@@ -4053,12 +4069,6 @@
                 accountName: document.getElementById('setting-bank-owner').value.trim().toUpperCase()
             };
 
-            appState.firebase = {
-                configRaw: document.getElementById('setting-firebase-config').value.trim(),
-                mode: document.getElementById('setting-firebase-mode').value,
-                roomId: document.getElementById('setting-firebase-room').value.trim() || 'banh-day-gam-thao'
-            };
-
             applyMobilePreferences();
             saveAppState();
             closeSettingsModal();
@@ -4139,7 +4149,9 @@
             applyMobilePreferences();
             setDateScope('today');
             updateFirebaseStatusUI('idle');
-            if (hasFirebaseConfig()) {
+            if (appState.firebase.email && hasFirebaseConfig()) {
+                updateFirebaseStatusUI('error', 'Mở Cài đặt và đăng nhập lại để đồng bộ');
+            } else if (hasFirebaseConfig()) {
                 initFirebaseConnection(false);
             }
             lucide.createIcons();

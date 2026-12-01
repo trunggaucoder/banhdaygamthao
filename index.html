@@ -1262,7 +1262,21 @@
             };
         }
 
+        const SHOP_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAsPj-xa7HB3VSP9T2xvCK5SgTUDvavtUY",
+            authDomain: "banh-day-gam-thao-4b9e5.firebaseapp.com",
+            projectId: "banh-day-gam-thao-4b9e5",
+            storageBucket: "banh-day-gam-thao-4b9e5.firebasestorage.app",
+            messagingSenderId: "666388508559",
+            appId: "1:666388508559:web:6512139e386d4e1c0325fa"
+        };
+
         let appState = loadAppState();
+        // Chờ chủ cửa hàng xác nhận trước khi đồng bộ sang dự án mới.
+        if (parseFirebaseConfigInput(appState.firebase.configRaw)?.projectId === 'banh-day-gam-thao') {
+            appState.firebase.configRaw = '';
+            appState.firebase.mode = 'firestore';
+        }
         let currentMainView = 'orders';
         let currentDateScope = 'today';
         let currentStatusTab = 'all';
@@ -3896,8 +3910,8 @@
             document.getElementById('setting-bank-account').value = appState.bank?.accountNo || '';
             document.getElementById('setting-bank-owner').value = appState.bank?.accountName || '';
 
-            document.getElementById('setting-firebase-config').value = appState.firebase?.configRaw || '';
-            document.getElementById('setting-firebase-mode').value = appState.firebase?.mode || 'auto';
+            document.getElementById('setting-firebase-config').value = appState.firebase.configRaw || JSON.stringify(SHOP_FIREBASE_CONFIG, null, 2);
+            document.getElementById('setting-firebase-mode').value = hasFirebaseConfig() ? appState.firebase.mode : 'firestore';
             document.getElementById('setting-firebase-room').value = appState.firebase?.roomId || 'banh-day-gam-thao';
 
             renderSettingsProducts();

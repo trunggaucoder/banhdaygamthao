@@ -62,6 +62,15 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        /* Tùy chỉnh giao diện cho thiết bị di động */
+        html.font-large { font-size: 17.5px; }
+        html.font-xlarge { font-size: 19px; }
+        body.mobile-large-touch button,
+        body.mobile-large-touch input,
+        body.mobile-large-touch select {
+            min-height: 44px;
+        }
+
         @media print {
             body * { visibility: hidden; }
             #print-area, #print-area * { visibility: visible; }
@@ -125,20 +134,20 @@
                     <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
                     <span>Lên đơn mới</span>
                 </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- THANH ĐIỀU HƯỚNG CHÍNH (ĐƠN HÀNG & BẾP vs KHÁCH SỈ & CÔNG NỢ) -->
+    <!-- THANH ĐIỀU HƯỚNG CHÍNH (ĐƠN HÀNG & BẾP vs KHÁCH SỈ & CÔNG NỢ vs KHO & THU CHI) -->
     <nav class="bg-white border-b border-stone-200 sticky top-16 z-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 py-2">
-            <button onclick="switchMainView('orders')" id="nav-btn-orders" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-leaf-700 text-white shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 sm:gap-2 py-2 overflow-x-auto no-scrollbar">
+            <button onclick="switchMainView('orders')" id="nav-btn-orders" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-leaf-700 text-white shadow-xs">
                 <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                 <span>Đơn hàng & Ngâm gạo</span>
             </button>
-            <button onclick="switchMainView('wholesale')" id="nav-btn-wholesale" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200">
+            <button onclick="switchMainView('wholesale')" id="nav-btn-wholesale" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200">
                 <i data-lucide="users" class="w-4 h-4"></i>
-                <span>Khách hàng & Công nợ tháng</span>
+                <span>Khách & Công nợ</span>
+            </button>
+            <button onclick="switchMainView('inventory')" id="nav-btn-inventory" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200">
+                <i data-lucide="warehouse" class="w-4 h-4"></i>
+                <span>Kho & Thu chi tháng</span>
             </button>
         </div>
     </nav>
@@ -177,11 +186,15 @@
                     <div class="relative flex items-center">
                         <input type="date" id="custom-scope-date" onchange="setDateScope('custom')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-sticky-50 border border-stone-300 text-stone-800 focus:border-leaf-700 outline-none">
                     </div>
+                    <button type="button" onclick="openSoakReportModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 hover:bg-amber-600 text-stone-950 shadow-2xs flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Báo đơn & Ngâm gạo</span>
+                    </button>
                 </div>
             </section>
 
             <!-- 2. THẺ THỐNG KÊ KPI (4 CỘT) -->
-            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <section id="dashboard-kpi-section" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs flex flex-col justify-between">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Số đơn hàng</span>
@@ -293,6 +306,17 @@
                                 <div id="total-bean-gram" class="text-[11px] text-stone-400 mt-0.5">(0 gram)</div>
                             </div>
                         </div>
+
+                        <!-- Tổng hợp gia vị cần chuẩn bị theo từng loại bánh -->
+                        <div id="total-spices-summary" class="mt-2.5 bg-white p-3 rounded-xl border border-amber-200/90 space-y-1.5">
+                            <div class="text-[11px] font-bold text-amber-950 flex items-center justify-between">
+                                <span>🧂 Gia vị & Nhân đi kèm (đơn chờ làm):</span>
+                                <button type="button" onclick="openSoakReportModal()" class="text-leaf-700 hover:underline font-bold">Xuất tin báo ngâm →</button>
+                            </div>
+                            <div id="total-spices-badges" class="flex flex-wrap gap-1.5 text-xs text-stone-500">
+                                Chưa có gia vị phát sinh
+                            </div>
+                        </div>
                     </div>
 
                     <div id="ingredient-ratio-drawer" class="hidden pt-3 border-t border-amber-200/80 space-y-2">
@@ -397,6 +421,95 @@
             <section id="wholesale-clients-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></section>
         </div>
 
+        <!-- ================================================================= -->
+        <!-- VIEW 3: KHO NGUYÊN LIỆU & THU CHI HÀNG THÁNG NHẬP HÀNG            -->
+        <!-- ================================================================= -->
+        <div id="view-inventory" class="hidden space-y-5">
+            <!-- Thanh chọn tháng & thao tác nhanh -->
+            <section class="bg-white p-4 sm:p-5 rounded-2xl border border-leaf-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-bold text-stone-900 text-base sm:text-lg flex items-center gap-2">
+                        <span class="p-1.5 rounded-xl bg-leaf-100 text-leaf-700">
+                            <i data-lucide="warehouse" class="w-5 h-5"></i>
+                        </span>
+                        <span>Kho Nguyên Liệu & Sổ Thu Chi Nhập Hàng</span>
+                    </h2>
+                    <p class="text-xs text-stone-500 mt-1">Theo dõi tồn kho gạo, đỗ, gia vị và cân đối doanh thu bán bánh với chi phí nhập hàng từng tháng.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5 bg-sticky-50 px-3 py-1.5 rounded-xl border border-stone-300">
+                        <span class="text-xs font-semibold text-stone-600">Tháng sổ sách:</span>
+                        <input type="month" id="finance-month-picker" onchange="renderInventoryAndFinanceView()" class="bg-transparent text-xs sm:text-sm font-bold text-leaf-900 outline-none">
+                    </div>
+                    <button type="button" onclick="openInventoryItemModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs sm:text-sm shadow-2xs transition flex items-center gap-1.5">
+                        <i data-lucide="package-plus" class="w-4 h-4"></i>
+                        <span>Thêm vật tư kho</span>
+                    </button>
+                    <button type="button" onclick="openExpenseModal()" class="px-3.5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                        <span>Ghi phiếu nhập / chi</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- KPI Thu - Chi - Lợi nhuận tháng -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs">
+                    <span class="text-xs font-semibold text-stone-500 uppercase">Doanh thu tháng (Đã giao)</span>
+                    <div id="fin-kpi-income" class="text-xl sm:text-2xl font-extrabold text-leaf-700 mt-1.5">0đ</div>
+                    <div id="fin-kpi-income-sub" class="text-[11px] text-stone-500 mt-1">0 đơn hoàn thành</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs">
+                    <span class="text-xs font-semibold text-stone-500 uppercase">Chi nhập hàng & Vận hành</span>
+                    <div id="fin-kpi-expense" class="text-xl sm:text-2xl font-extrabold text-gac-600 mt-1.5">0đ</div>
+                    <div id="fin-kpi-expense-sub" class="text-[11px] text-stone-500 mt-1">0 phiếu chi trong tháng</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs">
+                    <span class="text-xs font-semibold text-stone-500 uppercase">Lợi nhuận ròng tháng</span>
+                    <div id="fin-kpi-profit" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1.5">0đ</div>
+                    <div id="fin-kpi-margin" class="text-[11px] text-stone-500 mt-1">Tỷ suất: 0%</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs">
+                    <span class="text-xs font-semibold text-stone-500 uppercase">Cảnh báo tồn kho</span>
+                    <div id="fin-kpi-lowstock" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1.5">0 mục</div>
+                    <div class="text-[11px] text-stone-500 mt-1">Nguyên liệu dưới định mức</div>
+                </div>
+            </section>
+
+            <!-- Lưới 2 cột: Kho nguyên liệu & Lịch sử nhập hàng / Thu chi tháng -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Cột trái: Quản lý tồn kho nguyên liệu -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200/90 shadow-xs p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-sm sm:text-base flex items-center gap-1.5">
+                                <span class="text-leaf-700">📦</span> Tồn kho Gạo, Đỗ & Gia vị
+                            </h3>
+                            <p class="text-xs text-stone-500">Bấm "Nhập thêm" để cộng tồn kho & tự tạo phiếu chi nhập hàng.</p>
+                        </div>
+                        <button type="button" onclick="deductPendingOrdersFromStock()" class="px-2.5 py-1.5 rounded-xl bg-sticky-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition" title="Trừ kho lượng gạo/đỗ/gia vị của đơn hôm nay">
+                            Trừ kho đơn hôm nay
+                        </button>
+                    </div>
+                    <div id="inventory-items-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Cột phải: Nhật ký Thu / Chi nhập hàng trong tháng -->
+                <div class="lg:col-span-6 bg-white rounded-2xl border border-stone-200/90 shadow-xs p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-sm sm:text-base flex items-center gap-1.5">
+                                <span class="text-leaf-700">📒</span> Nhật ký Nhập hàng & Chi phí tháng
+                            </h3>
+                            <p class="text-xs text-stone-500">Ghi lại các đợt nhập gạo nếp, đỗ xanh, lá chuối, than/điện, ship...</p>
+                        </div>
+                    </div>
+                    <div id="finance-transactions-list" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+        </div>
+
     </main>
 
     <!-- FOOTER -->
@@ -493,119 +606,38 @@
                     </div>
                 </div>
 
-                <div class="space-y-3 pt-3 border-t border-stone-200">
-                    <div class="flex items-center justify-between">
-                        <div class="text-xs font-bold uppercase tracking-wider text-leaf-700 flex items-center gap-1.5">
-                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                            <span>2. Chọn loại bánh & Số lượng</span>
-                        </div>
-                        <span id="price-tier-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-leaf-100 text-leaf-800">
-                            Đang áp dụng: Bảng giá Lẻ
-                        </span>
+                <!-- 2. Cài đặt hiển thị & Thao tác trên thiết bị di động -->
+                <div class="space-y-3 pt-4 border-t border-stone-200">
+                    <div>
+                        <h4 class="font-bold text-stone-900 text-sm sm:text-base flex items-center gap-1.5">
+                            <span class="text-leaf-700">📱</span> Cài đặt giao diện cho Thiết bị di động
+                        </h4>
+                        <p class="text-xs text-stone-500">Tùy chỉnh cỡ chữ, độ lớn nút bấm và bố cục gọn gàng khi dùng điện thoại ngoài chợ hoặc trong bếp.</p>
                     </div>
 
-                    <div id="order-products-list" class="space-y-2.5"></div>
-                </div>
-
-                <div class="space-y-3 pt-3 border-t border-stone-200 bg-sticky-50/80 p-3.5 rounded-2xl border border-amber-200/80">
-                    <div class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                        <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
-                        <span>3. Thanh toán & Trạng thái đơn</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="bg-white p-3 rounded-xl border border-stone-200">
-                            <div class="text-[11px] font-semibold text-stone-500">Tổng tiền đơn hàng</div>
-                            <div id="order-total-display" class="text-lg font-extrabold text-leaf-800 mt-0.5">0đ</div>
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-sticky-50 p-3.5 rounded-2xl border border-stone-200 text-xs">
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Khách đã trả / Cọc (đ)</label>
-                            <div class="flex gap-1.5">
-                                <input type="number" id="order-paid-amount" min="0" step="1000" value="0" oninput="recalculateOrderModalTotals()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 focus:border-leaf-700 outline-none text-sm font-bold text-emerald-700">
-                                <button type="button" onclick="fillFullPaidAmount()" class="px-2.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap" title="Thu đủ 100%">
-                                    Đủ
-                                </button>
-                            </div>
+                            <label class="block font-semibold text-stone-700 mb-1">Cỡ chữ hiển thị trên điện thoại</label>
+                            <select id="setting-mobile-font" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 font-bold outline-none focus:border-leaf-700">
+                                <option value="normal">Tiêu chuẩn (100%)</option>
+                                <option value="large">Chữ to dễ đọc (110%)</option>
+                                <option value="xlarge">Chữ rất to (120%)</option>
+                            </select>
                         </div>
-                        <div class="bg-white p-3 rounded-xl border border-stone-200">
-                            <div class="text-[11px] font-semibold text-stone-500">Còn phải thu</div>
-                            <div id="order-remaining-display" class="text-lg font-extrabold text-gac-600 mt-0.5">0đ</div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <label class="text-xs font-bold text-stone-700">Trạng thái xử lý:</label>
-                        <div class="flex flex-wrap gap-2">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="order-status" value="pending" checked class="peer sr-only">
-                                <span class="px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-300 bg-white text-stone-700 peer-checked:bg-amber-500 peer-checked:text-stone-950 peer-checked:border-amber-600 inline-block transition">
-                                    ⏳ Chờ làm
-                                </span>
+                        <div class="flex flex-col justify-center gap-2">
+                            <label class="flex items-center gap-2 cursor-pointer font-semibold text-stone-800">
+                                <input type="checkbox" id="setting-mobile-large-touch" class="w-4 h-4 accent-leaf-700 rounded">
+                                <span>Nút bấm lớn (dễ bấm khi tay ướt làm bếp)</span>
                             </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="order-status" value="delivered" class="peer sr-only">
-                                <span class="px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-300 bg-white text-stone-700 peer-checked:bg-leaf-700 peer-checked:text-white peer-checked:border-leaf-800 inline-block transition">
-                                    ✅ Đã giao
-                                </span>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="order-status" value="cancelled" class="peer sr-only">
-                                <span class="px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-300 bg-white text-stone-700 peer-checked:bg-gac-600 peer-checked:text-white peer-checked:border-gac-600 inline-block transition">
-                                    ❌ Đã hủy
-                                </span>
+                            <label class="flex items-center gap-2 cursor-pointer font-semibold text-stone-800">
+                                <input type="checkbox" id="setting-mobile-compact-kpi" class="w-4 h-4 accent-leaf-700 rounded">
+                                <span>Thu gọn thẻ doanh thu KPI trên màn hình nhỏ</span>
                             </label>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-end gap-2.5 pt-2">
-                    <button type="button" onclick="closeOrderModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm transition">
-                        Đóng
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white font-bold text-sm shadow-md transition flex items-center gap-1.5">
-                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        <span>Lưu Đơn Hàng</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 2: CÀI ĐẶT SẢN PHẨM, NGÂN HÀNG VIETQR, FIREBASE & SAO LƯU       -->
-    <!-- ===================================================================== -->
-    <div id="settings-modal" class="fixed inset-0 z-40 hidden bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white w-full max-w-3xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 max-h-[94vh] flex flex-col overflow-hidden">
-            <div class="px-5 py-4 bg-leaf-800 text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="settings" class="w-5 h-5 text-leaf-200"></i>
-                    <h3 class="font-bold text-base sm:text-lg">Cài Đặt Bếp, VietQR & Đồng Bộ Firebase</h3>
-                </div>
-                <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-leaf-700 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
-                <!-- 1. Danh mục các loại bánh & Định mức nguyên liệu -->
-                <div class="space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h4 class="font-bold text-stone-900 text-sm sm:text-base flex items-center gap-1.5">
-                                <span class="text-leaf-700">🥟</span> Danh mục bánh, Bảng giá & Định mức ngâm
-                            </h4>
-                            <p class="text-xs text-stone-500">Chỉnh giá Lẻ, giá Sỉ và lượng Gạo nếp / Đỗ xanh (gram) cho mỗi phần bánh.</p>
-                        </div>
-                        <button type="button" onclick="addNewProductRow()" class="px-3 py-1.5 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs font-bold flex items-center gap-1 shadow-2xs">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Thêm loại bánh</span>
-                        </button>
-                    </div>
-
-                    <div id="settings-products-container" class="space-y-2.5"></div>
-                </div>
-
-                <!-- 2. Cấu hình tài khoản nhận tiền VietQR -->
+                <!-- 3. Cấu hình tài khoản nhận tiền VietQR -->
                 <div class="space-y-3 pt-4 border-t border-stone-200">
                     <div>
                         <h4 class="font-bold text-stone-900 text-sm sm:text-base flex items-center gap-1.5">
@@ -897,6 +929,155 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL 7: BÁO ĐƠN & SỐ LƯỢNG GẠO ĐỖ GIA VỊ CẦN NGÂM (GỬI ZALO / IN)    -->
+    <!-- ===================================================================== -->
+    <div id="soak-report-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-leaf-800 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="send" class="w-5 h-5 text-amber-300"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Báo Đơn & Lượng Gạo Đỗ Cần Ngâm</h3>
+                </div>
+                <button type="button" onclick="closeSoakReportModal()" class="p-1.5 rounded-full hover:bg-leaf-700 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-sticky-50 p-3 rounded-2xl border border-stone-200">
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-stone-700">Ngày sản xuất:</label>
+                        <input type="date" id="soak-report-date" onchange="generateSoakReportText()" class="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-bold text-leaf-900 outline-none">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setSoakReportDateOffset(0)" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-leaf-100 border border-stone-300 text-xs font-semibold">Hôm nay</button>
+                        <button type="button" onclick="setSoakReportDateOffset(1)" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-leaf-100 border border-stone-300 text-xs font-semibold">Ngày mai</button>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+                    <input type="checkbox" id="soak-report-only-pending" checked onchange="generateSoakReportText()" class="w-4 h-4 accent-leaf-700 rounded">
+                    <span>Chỉ tính các đơn "Chờ làm" (bỏ check nếu muốn tính toàn bộ đơn trong ngày)</span>
+                </label>
+
+                <textarea id="soak-report-textarea" rows="13" readonly class="w-full p-3.5 rounded-2xl bg-stone-50 border border-stone-300 text-xs sm:text-sm font-mono text-stone-900 leading-relaxed outline-none"></textarea>
+            </div>
+
+            <div class="px-5 py-3.5 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="closeSoakReportModal()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs sm:text-sm font-bold">Đóng</button>
+                <button type="button" onclick="copySoakReportText()" class="px-4 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Sao chép gửi Zalo / Bếp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 8: THÊM / NHẬP KHO NGUYÊN LIỆU                                  -->
+    <!-- ===================================================================== -->
+    <div id="inventory-item-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="px-5 py-4 bg-leaf-800 text-white flex items-center justify-between">
+                <h3 id="inv-modal-title" class="font-bold text-base">Thêm / Cập Nhật Vật Tư Kho</h3>
+                <button type="button" onclick="closeInventoryItemModal()" class="p-1.5 rounded-full hover:bg-leaf-700 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveInventoryItem(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="edit-inv-id">
+                <input type="hidden" id="inv-mode" value="edit">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Tên nguyên liệu / Gia vị <span class="text-gac-500">*</span></label>
+                    <input type="text" id="inv-form-name" required placeholder="VD: Gạo nếp cái hoa vàng, Đỗ xanh..." class="w-full px-3.5 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-sm font-bold outline-none focus:border-leaf-700">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Đơn vị tính</label>
+                        <input type="text" id="inv-form-unit" required value="kg" placeholder="kg, lít, bó..." class="w-full px-3 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-sm font-medium outline-none focus:border-leaf-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Mức cảnh báo sắp hết</label>
+                        <input type="number" id="inv-form-min" min="0" step="0.1" value="5" class="w-full px-3 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-sm font-bold outline-none focus:border-leaf-700">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="inv-qty-label" class="block text-xs font-semibold text-stone-700 mb-1">Số lượng tồn hiện tại</label>
+                        <input type="number" id="inv-form-stock" min="0" step="0.01" required value="0" class="w-full px-3 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-sm font-extrabold text-leaf-800 outline-none focus:border-leaf-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Đơn giá nhập tham khảo (đ)</label>
+                        <input type="number" id="inv-form-cost" min="0" step="500" value="0" class="w-full px-3 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-sm font-bold text-stone-800 outline-none focus:border-leaf-700">
+                    </div>
+                </div>
+                <div id="inv-auto-expense-wrapper" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5">
+                    <label class="flex items-center gap-2 font-bold text-amber-950 cursor-pointer">
+                        <input type="checkbox" id="inv-create-expense-check" checked class="w-4 h-4 accent-leaf-700 rounded">
+                        <span>Tự động ghi vào Sổ Chi nhập hàng tháng này</span>
+                    </label>
+                    <div class="text-amber-800">Thành tiền phiếu nhập: <strong id="inv-restock-total-preview">0đ</strong></div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeInventoryItemModal()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-sm font-bold shadow-sm">Lưu Kho</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 9: GHI PHIẾU NHẬP HÀNG / THU CHI THÁNG                          -->
+    <!-- ===================================================================== -->
+    <div id="expense-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="px-5 py-4 bg-leaf-800 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base">Ghi Phiếu Nhập Hàng / Thu Chi</h3>
+                <button type="button" onclick="closeExpenseModal()" class="p-1.5 rounded-full hover:bg-leaf-700 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveFinanceTransaction(event)" class="p-5 space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Loại phiếu</label>
+                        <select id="fin-form-type" class="w-full px-3 py-2.5 rounded-xl bg-sticky-50 border border-stone-300 text-sm font-bold outline-none focus:border-leaf-700">
+                            <option value="expense">💸 Chi nhập hàng / Vận hành</option>
+                            <option value="income">💰 Thu ngoài đơn hàng</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Ngày giao dịch</label>
+                        <input type="date" id="fin-form-date" required class="w-full px-3 py-2.5 rounded-xl bg-sticky-50 border border-stone-300 text-sm font-medium outline-none focus:border-leaf-700">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Danh mục</label>
+                    <select id="fin-form-category" class="w-full px-3 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-sm font-medium outline-none focus:border-leaf-700">
+                        <option value="Nhập gạo nếp & đỗ">🌾 Nhập gạo nếp & đỗ xanh</option>
+                        <option value="Nhập gia vị & nhân">🧂 Nhập gia vị, gấc, chả, dừa, lá chuối</option>
+                        <option value="Điện, nước, gas, than">⚡ Điện, nước, gas, than củi</option>
+                        <option value="Bao bì & Ship">🛵 Túi hộp, bao bì & Phí ship</option>
+                        <option value="Khác">📌 Thu / Chi khác</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Nội dung chi tiết <span class="text-gac-500">*</span></label>
+                    <input type="text" id="fin-form-title" required placeholder="VD: Nhập 50kg gạo nếp cái hoa vàng..." class="w-full px-3.5 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-sm font-medium outline-none focus:border-leaf-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Số tiền (đ) <span class="text-gac-500">*</span></label>
+                    <input type="number" id="fin-form-amount" min="1000" step="1000" required placeholder="VD: 1250000" class="w-full px-3.5 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 text-base font-extrabold text-gac-600 outline-none focus:border-leaf-700">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-sm font-bold shadow-sm">Lưu Phiếu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODAL XÁC NHẬN HÀNH ĐỘNG (THAY THẾ HOÀN TOÀN confirm() TRÌNH DUYỆT)   -->
     <!-- ===================================================================== -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -938,11 +1119,19 @@
         }
 
         const DEFAULT_PRODUCTS = [
-            { id: 'prod_trang', name: 'Bánh dày trắng truyền thống', unit: 'Cặp', retailPrice: 15000, wholesalePrice: 12000, riceGram: 250, beanGram: 0 },
-            { id: 'prod_gac', name: 'Bánh dày gấc nhân đỗ xanh', unit: 'Cặp', retailPrice: 25000, wholesalePrice: 20000, riceGram: 260, beanGram: 90 },
-            { id: 'prod_cha', name: 'Bánh dày kẹp chả lụa Ước Lễ', unit: 'Cặp', retailPrice: 30000, wholesalePrice: 25000, riceGram: 250, beanGram: 0 },
-            { id: 'prod_ngot', name: 'Bánh dày nhân đỗ ngọt dừa', unit: 'Cặp', retailPrice: 22000, wholesalePrice: 18000, riceGram: 240, beanGram: 100 },
-            { id: 'prod_mam', name: 'Bánh dày mâm lễ / cỗ cưới', unit: 'Mâm 10 cặp', retailPrice: 220000, wholesalePrice: 185000, riceGram: 2500, beanGram: 800 }
+            { id: 'prod_trang', name: 'Bánh dày trắng truyền thống', unit: 'Cặp', retailPrice: 15000, wholesalePrice: 12000, riceGram: 250, beanGram: 0, spices: [{ name: 'Muối tinh', qty: 3, unit: 'g' }, { name: 'Lá chuối', qty: 1, unit: 'lá' }] },
+            { id: 'prod_gac', name: 'Bánh dày gấc nhân đỗ xanh', unit: 'Cặp', retailPrice: 25000, wholesalePrice: 20000, riceGram: 260, beanGram: 90, spices: [{ name: 'Thịt gấc tươi', qty: 40, unit: 'g' }, { name: 'Đường kính', qty: 25, unit: 'g' }, { name: 'Vừng rang', qty: 5, unit: 'g' }] },
+            { id: 'prod_cha', name: 'Bánh dày kẹp chả lụa Ước Lễ', unit: 'Cặp', retailPrice: 30000, wholesalePrice: 25000, riceGram: 250, beanGram: 0, spices: [{ name: 'Chả lụa', qty: 100, unit: 'g' }, { name: 'Lá chuối', qty: 1, unit: 'lá' }] },
+            { id: 'prod_ngot', name: 'Bánh dày nhân đỗ ngọt dừa', unit: 'Cặp', retailPrice: 22000, wholesalePrice: 18000, riceGram: 240, beanGram: 100, spices: [{ name: 'Dừa nạo sợi', qty: 20, unit: 'g' }, { name: 'Đường kính', qty: 30, unit: 'g' }] },
+            { id: 'prod_mam', name: 'Bánh dày mâm lễ / cỗ cưới', unit: 'Mâm 10 cặp', retailPrice: 220000, wholesalePrice: 185000, riceGram: 2500, beanGram: 800, spices: [{ name: 'Thịt gấc tươi', qty: 350, unit: 'g' }, { name: 'Đường kính', qty: 250, unit: 'g' }, { name: 'Lá chuối', qty: 12, unit: 'lá' }] }
+        ];
+
+        const DEFAULT_INVENTORY = [
+            { id: 'inv_gao_nep', name: 'Gạo nếp cái hoa vàng', unit: 'kg', stock: 30, minStock: 10, costPerUnit: 32000 },
+            { id: 'inv_do_xanh', name: 'Đỗ xanh đãi vỏ', unit: 'kg', stock: 12, minStock: 5, costPerUnit: 45000 },
+            { id: 'inv_duong', name: 'Đường kính trắng', unit: 'kg', stock: 8, minStock: 3, costPerUnit: 22000 },
+            { id: 'inv_gac', name: 'Thịt gấc tươi', unit: 'kg', stock: 4, minStock: 2, costPerUnit: 55000 },
+            { id: 'inv_la_chuoi', name: 'Lá chuối tươi', unit: 'bó', stock: 15, minStock: 5, costPerUnit: 15000 }
         ];
 
         function createInitialEmptyState() {
@@ -950,6 +1139,13 @@
                 products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
                 clients: [],
                 orders: [],
+                inventory: JSON.parse(JSON.stringify(DEFAULT_INVENTORY)),
+                transactions: [],
+                mobileSettings: {
+                    fontSize: 'normal',
+                    largeTouch: false,
+                    compactKpi: false
+                },
                 bank: {
                     bankId: 'VCB',
                     accountNo: '',
@@ -988,10 +1184,17 @@
                 if (!raw) return createInitialEmptyState();
                 const parsed = JSON.parse(raw);
                 if (!parsed || !Array.isArray(parsed.products)) return createInitialEmptyState();
+                const normalizedProducts = parsed.products.map(p => ({
+                    ...p,
+                    spices: Array.isArray(p.spices) ? p.spices : []
+                }));
                 return {
-                    products: parsed.products,
+                    products: normalizedProducts,
                     clients: Array.isArray(parsed.clients) ? parsed.clients : [],
                     orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+                    inventory: Array.isArray(parsed.inventory) ? parsed.inventory : JSON.parse(JSON.stringify(DEFAULT_INVENTORY)),
+                    transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+                    mobileSettings: Object.assign({ fontSize: 'normal', largeTouch: false, compactKpi: false }, parsed.mobileSettings || {}),
                     bank: parsed.bank || { bankId: 'VCB', accountNo: '', accountName: 'BANH DAY GAM THAO' },
                     firebase: Object.assign({ configRaw: '', mode: 'auto', roomId: 'banh-day-gam-thao' }, parsed.firebase || {})
                 };
@@ -1009,6 +1212,8 @@
                 products: appState.products,
                 clients: appState.clients,
                 orders: appState.orders,
+                inventory: appState.inventory,
+                transactions: appState.transactions,
                 bank: appState.bank,
                 updatedAt: new Date().toISOString()
             }));
@@ -1019,6 +1224,8 @@
                 products: obj.products || [],
                 clients: obj.clients || [],
                 orders: obj.orders || [],
+                inventory: obj.inventory || [],
+                transactions: obj.transactions || [],
                 bank: obj.bank || {}
             });
         }
@@ -1120,15 +1327,20 @@
             const incomingHash = getStateHash(data);
             if (incomingHash && incomingHash === fbRuntime.lastHash) return false;
 
-            if (Array.isArray(data.products) && data.products.length > 0) appState.products = data.products;
+            if (Array.isArray(data.products) && data.products.length > 0) {
+                appState.products = data.products.map(p => ({ ...p, spices: Array.isArray(p.spices) ? p.spices : [] }));
+            }
             if (Array.isArray(data.clients)) appState.clients = data.clients;
             if (Array.isArray(data.orders)) appState.orders = data.orders;
+            if (Array.isArray(data.inventory)) appState.inventory = data.inventory;
+            if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
             if (data.bank && typeof data.bank === 'object') appState.bank = Object.assign({}, appState.bank, data.bank);
 
             fbRuntime.lastHash = getStateHash(appState);
             saveAppState(true);
             refreshAllOrderDashboard();
             if (currentMainView === 'wholesale') renderWholesaleView();
+            if (currentMainView === 'inventory') renderInventoryAndFinanceView();
             return true;
         }
 
@@ -1389,22 +1601,26 @@
             currentMainView = viewName;
             const viewOrders = document.getElementById('view-orders');
             const viewWholesale = document.getElementById('view-wholesale');
+            const viewInventory = document.getElementById('view-inventory');
             const btnOrders = document.getElementById('nav-btn-orders');
             const btnWholesale = document.getElementById('nav-btn-wholesale');
+            const btnInventory = document.getElementById('nav-btn-inventory');
 
-            if (viewName === 'wholesale') {
-                viewOrders.classList.add('hidden');
-                viewWholesale.classList.remove('hidden');
-                btnWholesale.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-leaf-700 text-white shadow-xs';
-                btnOrders.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200';
-                renderWholesaleView();
-            } else {
-                viewWholesale.classList.add('hidden');
-                viewOrders.classList.remove('hidden');
-                btnOrders.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-leaf-700 text-white shadow-xs';
-                btnWholesale.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200';
-                refreshAllOrderDashboard();
-            }
+            const activeCls = 'flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-leaf-700 text-white shadow-xs';
+            const inactiveCls = 'flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200';
+
+            viewOrders.classList.toggle('hidden', viewName !== 'orders');
+            viewWholesale.classList.toggle('hidden', viewName !== 'wholesale');
+            viewInventory.classList.toggle('hidden', viewName !== 'inventory');
+
+            btnOrders.className = viewName === 'orders' ? activeCls : inactiveCls;
+            btnWholesale.className = viewName === 'wholesale' ? activeCls : inactiveCls;
+            btnInventory.className = viewName === 'inventory' ? activeCls : inactiveCls;
+
+            if (viewName === 'wholesale') renderWholesaleView();
+            else if (viewName === 'inventory') renderInventoryAndFinanceView();
+            else refreshAllOrderDashboard();
+
             lucide.createIcons();
         }
 
@@ -1485,6 +1701,7 @@
 
             let totalRiceGram = 0;
             let totalBeanGram = 0;
+            const spiceTotalsMap = {};
 
             scopedOrders.forEach(order => {
                 if (order.status === 'pending') pendingCount++;
@@ -1522,6 +1739,16 @@
                         if (prodDef) {
                             totalRiceGram += qty * (Number(prodDef.riceGram) || 0);
                             totalBeanGram += qty * (Number(prodDef.beanGram) || 0);
+                            (prodDef.spices || []).forEach(sp => {
+                                const sName = (sp.name || '').trim();
+                                const sUnit = (sp.unit || 'g').trim();
+                                const sQty = (Number(sp.qty) || 0) * qty;
+                                if (sName && sQty > 0) {
+                                    const k = `${sName}__${sUnit}`;
+                                    if (!spiceTotalsMap[k]) spiceTotalsMap[k] = { name: sName, unit: sUnit, total: 0 };
+                                    spiceTotalsMap[k].total += sQty;
+                                }
+                            });
                         }
                     }
                 });
@@ -1559,6 +1786,24 @@
             document.getElementById('total-rice-gram').textContent = `(${totalRiceGram.toLocaleString('vi-VN')} gram)`;
             document.getElementById('total-bean-kg').textContent = (totalBeanGram / 1000).toFixed(2).replace(/\.00$/, '');
             document.getElementById('total-bean-gram').textContent = `(${totalBeanGram.toLocaleString('vi-VN')} gram)`;
+
+            const spicesBadgesEl = document.getElementById('total-spices-badges');
+            const spiceEntries = Object.values(spiceTotalsMap);
+            if (spicesBadgesEl) {
+                if (spiceEntries.length === 0) {
+                    spicesBadgesEl.innerHTML = `<span class="text-[11px] text-stone-400 italic">Không có gia vị cần chuẩn bị thêm</span>`;
+                } else {
+                    spicesBadgesEl.innerHTML = spiceEntries.map(sp => {
+                        let displayVal = sp.total;
+                        let displayUnit = sp.unit;
+                        if (sp.unit.toLowerCase() === 'g' && sp.total >= 1000) {
+                            displayVal = Number((sp.total / 1000).toFixed(2));
+                            displayUnit = 'kg';
+                        }
+                        return `<span class="px-2 py-0.5 rounded-lg bg-amber-100/80 text-amber-950 border border-amber-300 text-[11px] font-bold">${sp.name}: ${displayVal.toLocaleString('vi-VN')} ${displayUnit}</span>`;
+                    }).join('');
+                }
+            }
 
             renderInlineRatioEditor();
             renderOrders();
@@ -2733,11 +2978,33 @@
         // =========================================================================
         let tempSettingsProducts = [];
 
+        function applyMobilePreferences() {
+            const ms = appState.mobileSettings || { fontSize: 'normal', largeTouch: false, compactKpi: false };
+            const htmlEl = document.documentElement;
+            htmlEl.classList.remove('font-large', 'font-xlarge');
+            if (ms.fontSize === 'large') htmlEl.classList.add('font-large');
+            else if (ms.fontSize === 'xlarge') htmlEl.classList.add('font-xlarge');
+
+            document.body.classList.toggle('mobile-large-touch', Boolean(ms.largeTouch));
+
+            const kpiSection = document.getElementById('dashboard-kpi-section');
+            if (kpiSection) {
+                kpiSection.classList.toggle('hidden', Boolean(ms.compactKpi));
+                kpiSection.classList.toggle('sm:grid', Boolean(ms.compactKpi));
+            }
+        }
+
         function openSettingsModal(focusFirebase = false) {
-            tempSettingsProducts = JSON.parse(JSON.stringify(appState.products));
+            tempSettingsProducts = JSON.parse(JSON.stringify(appState.products)).map(p => ({
+                ...p,
+                spices: Array.isArray(p.spices) ? p.spices : []
+            }));
             document.getElementById('setting-bank-id').value = appState.bank?.bankId || 'VCB';
             document.getElementById('setting-bank-account').value = appState.bank?.accountNo || '';
             document.getElementById('setting-bank-owner').value = appState.bank?.accountName || '';
+            document.getElementById('setting-mobile-font').value = appState.mobileSettings?.fontSize || 'normal';
+            document.getElementById('setting-mobile-large-touch').checked = Boolean(appState.mobileSettings?.largeTouch);
+            document.getElementById('setting-mobile-compact-kpi').checked = Boolean(appState.mobileSettings?.compactKpi);
             document.getElementById('setting-firebase-config').value = appState.firebase?.configRaw || '';
             document.getElementById('setting-firebase-mode').value = appState.firebase?.mode || 'auto';
             document.getElementById('setting-firebase-room').value = appState.firebase?.roomId || 'banh-day-gam-thao';
@@ -2758,36 +3025,75 @@
 
         function renderSettingsProducts() {
             const container = document.getElementById('settings-products-container');
-            container.innerHTML = tempSettingsProducts.map((prod, idx) => `
-                <div class="p-3 rounded-2xl bg-sticky-50/70 border border-stone-200 space-y-2">
-                    <div class="flex items-center gap-2">
-                        <input type="text" value="${prod.name}" placeholder="Tên loại bánh..." onchange="tempSettingsProducts[${idx}].name = this.value" class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-xs sm:text-sm font-bold text-stone-900 outline-none focus:border-leaf-700">
-                        <input type="text" value="${prod.unit}" placeholder="Đơn vị" onchange="tempSettingsProducts[${idx}].unit = this.value" class="w-24 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-semibold text-stone-700 text-center outline-none focus:border-leaf-700">
-                        <button type="button" onclick="removeSettingsProduct(${idx})" class="p-1.5 rounded-xl bg-white hover:bg-gac-50 text-gac-600 border border-stone-200 transition" title="Xóa loại bánh này">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            container.innerHTML = tempSettingsProducts.map((prod, idx) => {
+                const spicesHtml = (prod.spices || []).map((sp, sIdx) => `
+                    <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-amber-200 text-xs">
+                        <input type="text" value="${sp.name}" placeholder="Tên gia vị (VD: Gấc, Chả...)" onchange="tempSettingsProducts[${idx}].spices[${sIdx}].name = this.value" class="flex-1 min-w-[90px] font-semibold text-stone-800 outline-none">
+                        <input type="number" min="0" step="1" value="${sp.qty}" onchange="tempSettingsProducts[${idx}].spices[${sIdx}].qty = Number(this.value) || 0" class="w-14 px-1.5 py-0.5 rounded bg-sticky-50 border border-stone-200 text-right font-bold text-amber-900">
+                        <input type="text" value="${sp.unit}" placeholder="g/lá" onchange="tempSettingsProducts[${idx}].spices[${sIdx}].unit = this.value" class="w-12 px-1 py-0.5 rounded bg-sticky-50 border border-stone-200 text-center text-stone-600">
+                        <button type="button" onclick="removeSpiceFromProduct(${idx}, ${sIdx})" class="text-stone-400 hover:text-gac-600 p-0.5" title="Xóa gia vị">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                        <div>
-                            <label class="block text-[10px] font-semibold text-stone-500">Giá Lẻ (đ)</label>
-                            <input type="number" min="0" step="1000" value="${prod.retailPrice}" onchange="tempSettingsProducts[${idx}].retailPrice = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-leaf-800">
+                `).join('');
+
+                return `
+                    <div class="p-3 rounded-2xl bg-sticky-50/70 border border-stone-200 space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <input type="text" value="${prod.name}" placeholder="Tên loại bánh..." onchange="tempSettingsProducts[${idx}].name = this.value" class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-xs sm:text-sm font-bold text-stone-900 outline-none focus:border-leaf-700">
+                            <input type="text" value="${prod.unit}" placeholder="Đơn vị" onchange="tempSettingsProducts[${idx}].unit = this.value" class="w-24 px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-semibold text-stone-700 text-center outline-none focus:border-leaf-700">
+                            <button type="button" onclick="removeSettingsProduct(${idx})" class="p-1.5 rounded-xl bg-white hover:bg-gac-50 text-gac-600 border border-stone-200 transition" title="Xóa loại bánh này">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-semibold text-stone-500">Giá Sỉ (đ)</label>
-                            <input type="number" min="0" step="1000" value="${prod.wholesalePrice}" onchange="tempSettingsProducts[${idx}].wholesalePrice = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-indigo-700">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-stone-500">Giá Lẻ (đ)</label>
+                                <input type="number" min="0" step="1000" value="${prod.retailPrice}" onchange="tempSettingsProducts[${idx}].retailPrice = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-leaf-800">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-stone-500">Giá Sỉ (đ)</label>
+                                <input type="number" min="0" step="1000" value="${prod.wholesalePrice}" onchange="tempSettingsProducts[${idx}].wholesalePrice = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-indigo-700">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-stone-500">🌾 Gạo nếp (g)</label>
+                                <input type="number" min="0" step="10" value="${prod.riceGram}" onchange="tempSettingsProducts[${idx}].riceGram = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-stone-800">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-stone-500">🫘 Đỗ xanh (g)</label>
+                                <input type="number" min="0" step="10" value="${prod.beanGram}" onchange="tempSettingsProducts[${idx}].beanGram = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-amber-800">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[10px] font-semibold text-stone-500">🌾 Gạo nếp (g)</label>
-                            <input type="number" min="0" step="10" value="${prod.riceGram}" onchange="tempSettingsProducts[${idx}].riceGram = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-stone-800">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-semibold text-stone-500">🫘 Đỗ xanh (g)</label>
-                            <input type="number" min="0" step="10" value="${prod.beanGram}" onchange="tempSettingsProducts[${idx}].beanGram = Number(this.value) || 0" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-bold text-amber-800">
+                        <!-- Mục Gia vị tùy chọn theo từng loại bánh -->
+                        <div class="pt-2 border-t border-dashed border-stone-300/80 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-amber-900">🧂 Gia vị & Nhân riêng cho loại bánh này:</span>
+                                <button type="button" onclick="addSpiceToProduct(${idx})" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold flex items-center gap-1">
+                                    <i data-lucide="plus" class="w-3 h-3"></i>
+                                    <span>Thêm gia vị</span>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                ${spicesHtml || '<div class="text-[11px] text-stone-400 italic">Chưa thêm gia vị riêng</div>'}
+                            </div>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
             lucide.createIcons();
+        }
+
+        function addSpiceToProduct(prodIdx) {
+            if (!Array.isArray(tempSettingsProducts[prodIdx].spices)) {
+                tempSettingsProducts[prodIdx].spices = [];
+            }
+            tempSettingsProducts[prodIdx].spices.push({ name: '', qty: 10, unit: 'g' });
+            renderSettingsProducts();
+        }
+
+        function removeSpiceFromProduct(prodIdx, spiceIdx) {
+            tempSettingsProducts[prodIdx].spices.splice(spiceIdx, 1);
+            renderSettingsProducts();
         }
 
         function addNewProductRow() {
@@ -2798,7 +3104,8 @@
                 retailPrice: 20000,
                 wholesalePrice: 16000,
                 riceGram: 250,
-                beanGram: 50
+                beanGram: 50,
+                spices: []
             });
             renderSettingsProducts();
         }
@@ -2813,12 +3120,22 @@
         }
 
         async function saveSettings() {
-            const validProducts = tempSettingsProducts.filter(p => p.name && p.name.trim() !== '');
+            const validProducts = tempSettingsProducts
+                .filter(p => p.name && p.name.trim() !== '')
+                .map(p => ({
+                    ...p,
+                    spices: (p.spices || []).filter(s => s.name && s.name.trim() !== '')
+                }));
             if (validProducts.length === 0) {
                 showToast('Tên loại bánh không được để trống!', 'error');
                 return;
             }
             appState.products = validProducts;
+            appState.mobileSettings = {
+                fontSize: document.getElementById('setting-mobile-font').value || 'normal',
+                largeTouch: document.getElementById('setting-mobile-large-touch').checked,
+                compactKpi: document.getElementById('setting-mobile-compact-kpi').checked
+            };
             appState.bank = {
                 bankId: document.getElementById('setting-bank-id').value,
                 accountNo: document.getElementById('setting-bank-account').value.trim(),
@@ -2834,9 +3151,10 @@
             };
 
             saveAppState();
+            applyMobilePreferences();
             closeSettingsModal();
             refreshAllOrderDashboard();
-            showToast('Đã lưu cài đặt bếp & ngân hàng!');
+            showToast('Đã lưu cài đặt bếp, di động & ngân hàng!');
 
             if (rawFb && rawFb !== prevRawFb) {
                 await initFirebaseConnection(true);
@@ -2926,9 +3244,444 @@
         // =========================================================================
         // 12. KHỞI CHẠY ỨNG DỤNG KHI TẢI XONG TRANG
         // =========================================================================
+        // 12. BÁO ĐƠN & SỐ LƯỢNG GẠO ĐỖ GIA VỊ CẦN NGÂM
+        // =========================================================================
+        function openSoakReportModal() {
+            const modal = document.getElementById('soak-report-modal');
+            const dateInput = document.getElementById('soak-report-date');
+            if (!dateInput.value) {
+                dateInput.value = currentDateScope === 'tomorrow' ? getLocalDateString(1) : getLocalDateString(0);
+            }
+            generateSoakReportText();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSoakReportModal() {
+            document.getElementById('soak-report-modal').classList.add('hidden');
+        }
+
+        function setSoakReportDateOffset(offsetDays) {
+            document.getElementById('soak-report-date').value = getLocalDateString(offsetDays);
+            generateSoakReportText();
+        }
+
+        function generateSoakReportText() {
+            const targetDate = document.getElementById('soak-report-date').value || getLocalDateString(0);
+            const onlyPending = document.getElementById('soak-report-only-pending').checked;
+
+            const orders = appState.orders.filter(o => {
+                if (o.deliveryDate !== targetDate) return false;
+                if (o.status === 'cancelled') return false;
+                if (onlyPending && o.status !== 'pending') return false;
+                return true;
+            });
+
+            const cakeCounts = {};
+            let totalRice = 0;
+            let totalBean = 0;
+            const spiceMap = {};
+
+            orders.forEach(o => {
+                (o.items || []).forEach(it => {
+                    const q = Number(it.qty) || 0;
+                    if (q <= 0) return;
+                    const key = `${it.name} (${it.unit})`;
+                    cakeCounts[key] = (cakeCounts[key] || 0) + q;
+
+                    const prod = appState.products.find(p => p.id === it.productId);
+                    if (prod) {
+                        totalRice += q * (Number(prod.riceGram) || 0);
+                        totalBean += q * (Number(prod.beanGram) || 0);
+                        (prod.spices || []).forEach(sp => {
+                            const sName = (sp.name || '').trim();
+                            const sUnit = (sp.unit || 'g').trim();
+                            const sQty = (Number(sp.qty) || 0) * q;
+                            if (sName && sQty > 0) {
+                                const sk = `${sName}__${sUnit}`;
+                                if (!spiceMap[sk]) spiceMap[sk] = { name: sName, unit: sUnit, total: 0 };
+                                spiceMap[sk].total += sQty;
+                            }
+                        });
+                    }
+                });
+            });
+
+            const lines = [];
+            lines.push(`📋 BÁO ĐƠN & NGÂM GẠO ĐỖ - BÁNH DÀY GẤM THẢO`);
+            lines.push(`📅 Ngày giao: ${formatDateVN(targetDate)} (${orders.length} đơn${onlyPending ? ' chờ làm' : ''})`);
+            lines.push(`----------------------------------------`);
+            lines.push(`1. TỔNG HỢP SỐ LƯỢNG BÁNH:`);
+            const cakeEntries = Object.entries(cakeCounts);
+            if (cakeEntries.length === 0) {
+                lines.push(`   (Chưa có đơn hàng nào)`);
+            } else {
+                cakeEntries.forEach(([name, qty]) => {
+                    lines.push(`   • ${name}: ${qty}`);
+                });
+            }
+
+            lines.push(``);
+            lines.push(`2. NGUYÊN LIỆU CẦN NGÂM:`);
+            lines.push(`   🌾 Gạo nếp: ${(totalRice / 1000).toFixed(2).replace(/\.00$/, '')} kg (${totalRice.toLocaleString('vi-VN')}g)`);
+            lines.push(`   🫘 Đỗ xanh: ${(totalBean / 1000).toFixed(2).replace(/\.00$/, '')} kg (${totalBean.toLocaleString('vi-VN')}g)`);
+
+            const spiceEntries = Object.values(spiceMap);
+            if (spiceEntries.length > 0) {
+                lines.push(``);
+                lines.push(`3. GIA VỊ & NHÂN ĐI KÈM:`);
+                spiceEntries.forEach(sp => {
+                    let val = sp.total;
+                    let unit = sp.unit;
+                    if (unit.toLowerCase() === 'g' && val >= 1000) {
+                        val = Number((val / 1000).toFixed(2));
+                        unit = 'kg';
+                    }
+                    lines.push(`   🧂 ${sp.name}: ${val.toLocaleString('vi-VN')} ${unit}`);
+                });
+            }
+
+            if (orders.length > 0) {
+                lines.push(``);
+                lines.push(`4. CHI TIẾT CÁC ĐƠN:`);
+                orders.forEach((o, idx) => {
+                    const itemStr = (o.items || []).map(i => `${i.qty} ${i.name}`).join(', ');
+                    lines.push(`   ${idx + 1}. [${o.deliveryTime || '--:--'}] ${o.customerName}: ${itemStr}${o.note ? ' (' + o.note + ')' : ''}`);
+                });
+            }
+
+            document.getElementById('soak-report-textarea').value = lines.join('\n');
+        }
+
+        function copySoakReportText() {
+            const ta = document.getElementById('soak-report-textarea');
+            ta.select();
+            document.execCommand('copy');
+            showToast('Đã sao chép bảng báo đơn & ngâm gạo!');
+        }
+
+        // =========================================================================
+        // 13. KHO NGUYÊN LIỆU & THU CHI HÀNG THÁNG NHẬP HÀNG
+        // =========================================================================
+        function renderInventoryAndFinanceView() {
+            const monthVal = document.getElementById('finance-month-picker').value || getCurrentMonthString();
+
+            // 1. Tính Doanh thu tháng từ các đơn Đã giao
+            const deliveredInMonth = appState.orders.filter(o =>
+                o.status === 'delivered' && o.deliveryDate && o.deliveryDate.startsWith(monthVal)
+            );
+            const ordersRevenue = deliveredInMonth.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+
+            // 2. Tính Thu ngoài & Chi nhập hàng trong tháng
+            const monthTransactions = (appState.transactions || [])
+                .filter(t => t.date && t.date.startsWith(monthVal))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            let extraIncome = 0;
+            let totalExpense = 0;
+            let expenseCount = 0;
+
+            monthTransactions.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                if (t.type === 'income') extraIncome += amt;
+                else {
+                    totalExpense += amt;
+                    expenseCount++;
+                }
+            });
+
+            const totalIncome = ordersRevenue + extraIncome;
+            const netProfit = totalIncome - totalExpense;
+            const profitMargin = totalIncome > 0 ? Math.round((netProfit / totalIncome) * 100) : 0;
+
+            const lowStockItems = (appState.inventory || []).filter(it => Number(it.stock) <= Number(it.minStock));
+
+            document.getElementById('fin-kpi-income').textContent = formatCurrency(totalIncome);
+            document.getElementById('fin-kpi-income-sub').textContent = `${deliveredInMonth.length} đơn giao (${formatCurrency(ordersRevenue)})`;
+            document.getElementById('fin-kpi-expense').textContent = formatCurrency(totalExpense);
+            document.getElementById('fin-kpi-expense-sub').textContent = `${expenseCount} phiếu nhập hàng / chi phí`;
+            const profitEl = document.getElementById('fin-kpi-profit');
+            profitEl.textContent = formatCurrency(netProfit);
+            profitEl.className = `text-xl sm:text-2xl font-extrabold mt-1.5 ${netProfit >= 0 ? 'text-emerald-700' : 'text-gac-600'}`;
+            document.getElementById('fin-kpi-margin').textContent = `Tỷ suất lợi nhuận: ${profitMargin}%`;
+            document.getElementById('fin-kpi-lowstock').textContent = `${lowStockItems.length} mục`;
+
+            // 3. Render danh sách Kho nguyên liệu
+            const invListEl = document.getElementById('inventory-items-list');
+            if (!appState.inventory || appState.inventory.length === 0) {
+                invListEl.innerHTML = `<div class="text-center py-6 text-xs text-stone-500">Chưa có vật tư trong kho. Bấm "Thêm vật tư kho" để bắt đầu.</div>`;
+            } else {
+                invListEl.innerHTML = appState.inventory.map(item => {
+                    const isLow = Number(item.stock) <= Number(item.minStock);
+                    return `
+                        <div class="p-3 rounded-2xl border ${isLow ? 'border-amber-400 bg-amber-50/70' : 'border-stone-200 bg-sticky-50/40'} flex flex-wrap items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-stone-900 text-xs sm:text-sm">${item.name}</span>
+                                    ${isLow ? `<span class="px-2 py-0.5 rounded-full bg-gac-600 text-white text-[10px] font-bold">Sắp hết</span>` : ''}
+                                </div>
+                                <div class="text-[11px] text-stone-500 mt-0.5">
+                                    Tồn kho: <strong class="text-sm ${isLow ? 'text-gac-600' : 'text-leaf-800'}">${Number(item.stock).toLocaleString('vi-VN')} ${item.unit}</strong>
+                                    • Mức báo: ${item.minStock} ${item.unit}
+                                    ${item.costPerUnit ? ` • Giá nhập: ${formatCurrency(item.costPerUnit)}/${item.unit}` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openInventoryItemModal('${item.id}', 'restock')" class="px-2.5 py-1.5 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs font-bold flex items-center gap-1 shadow-2xs">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Nhập thêm</span>
+                                </button>
+                                <button type="button" onclick="openInventoryItemModal('${item.id}', 'edit')" class="p-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-stone-700" title="Sửa tồn kho">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick="deleteInventoryItem('${item.id}')" class="p-1.5 rounded-xl bg-white hover:bg-gac-50 border border-stone-200 text-gac-600" title="Xóa vật tư">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. Render Nhật ký Thu / Chi tháng
+            const txListEl = document.getElementById('finance-transactions-list');
+            if (monthTransactions.length === 0) {
+                txListEl.innerHTML = `<div class="text-center py-8 text-xs text-stone-500">Chưa có phiếu nhập hàng / chi phí nào trong tháng ${monthVal}.</div>`;
+            } else {
+                txListEl.innerHTML = monthTransactions.map(tx => {
+                    const isIncome = tx.type === 'income';
+                    return `
+                        <div class="p-3 rounded-xl border border-stone-200 bg-stone-50/60 flex items-center justify-between gap-2 text-xs">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isIncome ? 'bg-emerald-100 text-emerald-800' : 'bg-gac-50 text-gac-600'}">
+                                        ${tx.category || (isIncome ? 'Thu' : 'Chi')}
+                                    </span>
+                                    <span class="text-stone-400">${formatDateVN(tx.date)}</span>
+                                </div>
+                                <div class="font-bold text-stone-900 mt-1 truncate">${tx.title}</div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-extrabold text-sm ${isIncome ? 'text-emerald-700' : 'text-gac-600'}">
+                                    ${isIncome ? '+' : '-'}${formatCurrency(tx.amount)}
+                                </span>
+                                <button type="button" onclick="deleteFinanceTransaction('${tx.id}')" class="p-1.5 rounded-lg hover:bg-gac-50 text-stone-400 hover:text-gac-600" title="Xóa phiếu">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        function openInventoryItemModal(itemId = null, mode = 'edit') {
+            const modal = document.getElementById('inventory-item-modal');
+            document.getElementById('edit-inv-id').value = itemId || '';
+            document.getElementById('inv-mode').value = mode;
+            const autoExpWrap = document.getElementById('inv-auto-expense-wrapper');
+
+            if (itemId) {
+                const item = appState.inventory.find(i => i.id === itemId);
+                if (!item) return;
+                document.getElementById('inv-form-name').value = item.name;
+                document.getElementById('inv-form-unit').value = item.unit;
+                document.getElementById('inv-form-min').value = item.minStock;
+                document.getElementById('inv-form-cost').value = item.costPerUnit || 0;
+
+                if (mode === 'restock') {
+                    document.getElementById('inv-modal-title').textContent = `Nhập Thêm: ${item.name}`;
+                    document.getElementById('inv-qty-label').textContent = `Số lượng nhập thêm (${item.unit})`;
+                    document.getElementById('inv-form-stock').value = 10;
+                    autoExpWrap.classList.remove('hidden');
+                    updateRestockPreview();
+                } else {
+                    document.getElementById('inv-modal-title').textContent = 'Cập Nhật Tồn Kho';
+                    document.getElementById('inv-qty-label').textContent = `Số lượng tồn hiện tại (${item.unit})`;
+                    document.getElementById('inv-form-stock').value = item.stock;
+                    autoExpWrap.classList.add('hidden');
+                }
+            } else {
+                document.getElementById('inv-modal-title').textContent = 'Thêm Vật Tư Vào Kho';
+                document.getElementById('inv-qty-label').textContent = 'Số lượng tồn ban đầu';
+                document.getElementById('inv-form-name').value = '';
+                document.getElementById('inv-form-unit').value = 'kg';
+                document.getElementById('inv-form-min').value = 5;
+                document.getElementById('inv-form-stock').value = 0;
+                document.getElementById('inv-form-cost').value = 0;
+                autoExpWrap.classList.add('hidden');
+            }
+
+            document.getElementById('inv-form-stock').oninput = updateRestockPreview;
+            document.getElementById('inv-form-cost').oninput = updateRestockPreview;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateRestockPreview() {
+            const qty = Math.max(0, Number(document.getElementById('inv-form-stock').value) || 0);
+            const cost = Math.max(0, Number(document.getElementById('inv-form-cost').value) || 0);
+            document.getElementById('inv-restock-total-preview').textContent = formatCurrency(qty * cost);
+        }
+
+        function closeInventoryItemModal() {
+            document.getElementById('inventory-item-modal').classList.add('hidden');
+        }
+
+        function saveInventoryItem(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-inv-id').value;
+            const mode = document.getElementById('inv-mode').value;
+            const name = document.getElementById('inv-form-name').value.trim();
+            const unit = document.getElementById('inv-form-unit').value.trim() || 'kg';
+            const minStock = Math.max(0, Number(document.getElementById('inv-form-min').value) || 0);
+            const qtyVal = Math.max(0, Number(document.getElementById('inv-form-stock').value) || 0);
+            const costPerUnit = Math.max(0, Number(document.getElementById('inv-form-cost').value) || 0);
+
+            if (id) {
+                const idx = appState.inventory.findIndex(i => i.id === id);
+                if (idx !== -1) {
+                    if (mode === 'restock') {
+                        appState.inventory[idx].stock = Number((Number(appState.inventory[idx].stock) + qtyVal).toFixed(2));
+                        appState.inventory[idx].name = name;
+                        appState.inventory[idx].unit = unit;
+                        appState.inventory[idx].minStock = minStock;
+                        appState.inventory[idx].costPerUnit = costPerUnit;
+
+                        const createExp = document.getElementById('inv-create-expense-check').checked;
+                        const totalCost = Math.round(qtyVal * costPerUnit);
+                        if (createExp && totalCost > 0) {
+                            appState.transactions.unshift({
+                                id: 'tx_' + Date.now(),
+                                type: 'expense',
+                                date: getLocalDateString(0),
+                                category: 'Nhập gạo nếp & đỗ',
+                                title: `Nhập kho ${qtyVal} ${unit} ${name}`,
+                                amount: totalCost
+                            });
+                        }
+                        showToast(`Đã nhập thêm ${qtyVal} ${unit} ${name} vào kho!`);
+                    } else {
+                        appState.inventory[idx] = { ...appState.inventory[idx], name, unit, minStock, stock: qtyVal, costPerUnit };
+                        showToast('Đã cập nhật thông tin tồn kho!');
+                    }
+                }
+            } else {
+                appState.inventory.push({
+                    id: 'inv_' + Date.now(),
+                    name,
+                    unit,
+                    stock: qtyVal,
+                    minStock,
+                    costPerUnit
+                });
+                showToast('Đã thêm vật tư mới vào kho!');
+            }
+
+            saveAppState();
+            closeInventoryItemModal();
+            renderInventoryAndFinanceView();
+        }
+
+        function deleteInventoryItem(itemId) {
+            openConfirmModal('Xóa vật tư khỏi kho?', 'Vật tư này sẽ bị xóa khỏi danh sách theo dõi tồn kho.', () => {
+                appState.inventory = appState.inventory.filter(i => i.id !== itemId);
+                saveAppState();
+                renderInventoryAndFinanceView();
+                showToast('Đã xóa vật tư khỏi kho!');
+            });
+        }
+
+        function deductPendingOrdersFromStock() {
+            const todayStr = getLocalDateString(0);
+            const todayOrders = appState.orders.filter(o => o.deliveryDate === todayStr && o.status !== 'cancelled');
+            if (todayOrders.length === 0) {
+                showToast('Không có đơn hàng nào hôm nay để trừ kho!', 'warning');
+                return;
+            }
+
+            let riceKg = 0;
+            let beanKg = 0;
+            todayOrders.forEach(o => {
+                (o.items || []).forEach(it => {
+                    const prod = appState.products.find(p => p.id === it.productId);
+                    if (prod) {
+                        riceKg += ((Number(it.qty) || 0) * (Number(prod.riceGram) || 0)) / 1000;
+                        beanKg += ((Number(it.qty) || 0) * (Number(prod.beanGram) || 0)) / 1000;
+                    }
+                });
+            });
+
+            openConfirmModal(
+                'Trừ kho nguyên liệu hôm nay?',
+                `Hệ thống sẽ trừ khoảng ${riceKg.toFixed(2)} kg Gạo nếp và ${beanKg.toFixed(2)} kg Đỗ xanh cho ${todayOrders.length} đơn hôm nay.`,
+                () => {
+                    const riceInv = appState.inventory.find(i => i.name.toLowerCase().includes('gạo'));
+                    const beanInv = appState.inventory.find(i => i.name.toLowerCase().includes('đỗ'));
+                    if (riceInv) riceInv.stock = Math.max(0, Number((riceInv.stock - riceKg).toFixed(2)));
+                    if (beanInv) beanInv.stock = Math.max(0, Number((beanInv.stock - beanKg).toFixed(2)));
+                    saveAppState();
+                    renderInventoryAndFinanceView();
+                    showToast('Đã trừ tồn kho Gạo nếp & Đỗ xanh hôm nay!');
+                }
+            );
+        }
+
+        function openExpenseModal() {
+            document.getElementById('fin-form-type').value = 'expense';
+            document.getElementById('fin-form-date').value = getLocalDateString(0);
+            document.getElementById('fin-form-title').value = '';
+            document.getElementById('fin-form-amount').value = '';
+            document.getElementById('expense-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeExpenseModal() {
+            document.getElementById('expense-modal').classList.add('hidden');
+        }
+
+        function saveFinanceTransaction(event) {
+            event.preventDefault();
+            const type = document.getElementById('fin-form-type').value;
+            const date = document.getElementById('fin-form-date').value;
+            const category = document.getElementById('fin-form-category').value;
+            const title = document.getElementById('fin-form-title').value.trim();
+            const amount = Math.max(0, Number(document.getElementById('fin-form-amount').value) || 0);
+
+            appState.transactions.unshift({
+                id: 'tx_' + Date.now(),
+                type,
+                date,
+                category,
+                title,
+                amount
+            });
+
+            saveAppState();
+            closeExpenseModal();
+            renderInventoryAndFinanceView();
+            showToast(type === 'income' ? 'Đã ghi phiếu thu!' : 'Đã ghi phiếu chi nhập hàng!');
+        }
+
+        function deleteFinanceTransaction(txId) {
+            openConfirmModal('Xóa phiếu thu/chi này?', 'Số liệu tổng kết tháng sẽ được tính lại sau khi xóa.', () => {
+                appState.transactions = appState.transactions.filter(t => t.id !== txId);
+                saveAppState();
+                renderInventoryAndFinanceView();
+                showToast('Đã xóa phiếu giao dịch!');
+            });
+        }
+
+        // =========================================================================
+        // 14. KHỞI CHẠY ỨNG DỤNG KHI TẢI XONG TRANG
+        // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('custom-scope-date').value = getLocalDateString(0);
             document.getElementById('wholesale-month-picker').value = getCurrentMonthString();
+            document.getElementById('finance-month-picker').value = getCurrentMonthString();
+            applyMobilePreferences();
             setDateScope('today');
             updateFirebaseStatusUI('idle');
             if (hasFirebaseConfig()) {

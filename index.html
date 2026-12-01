@@ -1372,7 +1372,7 @@
             const text = document.getElementById('firebase-status-text');
             const badge = document.getElementById('firebase-panel-badge');
 
-            if (!hasFirebaseConfig()) {
+            if (!hasFirebaseConfig() || status === 'idle') {
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
                 if (text) text.textContent = 'Lưu máy';
                 if (badge) {
@@ -1407,6 +1407,7 @@
         }
 
         function cleanupFirebaseRuntime() {
+            clearTimeout(fbRuntime.pushTimer);
             if (typeof fbRuntime.unsubscribe === 'function') {
                 try { fbRuntime.unsubscribe(); } catch (_) {}
             }
@@ -1442,11 +1443,19 @@
             return true;
         }
 
+        function reportFirebaseError(action, err, showFeedback) {
+            const reason = [err?.code, err?.message].filter(Boolean).join(' · ') || String(err);
+            const detail = [fbRuntime.engine, action, reason].filter(Boolean).join(' · ');
+            console.error(detail);
+            updateFirebaseStatusUI('error', detail);
+            if (showFeedback) showToast(detail, 'error');
+        }
+
         async function initFirebaseConnection(showFeedback = false) {
             cleanupFirebaseRuntime();
             const parsedCfg = parseFirebaseConfigInput(appState.firebase?.configRaw);
             if (!parsedCfg) {
-                updateFirebaseStatusUI('idle');
+                updateFirebaseStatusUI('error', 'Cấu hình Firebase không hợp lệ');
                 if (showFeedback) showToast('Mã cấu hình Firebase không hợp lệ!', 'error');
                 return false;
             }
@@ -1468,7 +1477,10 @@
                 const useRTDB = modePref === 'rtdb' || (modePref === 'auto' && Boolean(parsedCfg.databaseURL));
                 const roomId = getFirebaseRoomId();
 
-                if (useRTDB && parsedCfg.databaseURL) {
+                if (useRTDB && !parsedCfg.databaseURL) {
+                    throw new Error('Realtime Database cần databaseURL. Sao chép URL ở mục Realtime Database → Data trong Firebase Console.');
+                }
+                if (useRTDB) {
                     fbRuntime.engine = 'rtdb';
                     const ref = app.database().ref(`banh_day_gam_thao/${roomId}`);
                     const snap = await ref.once('value');
@@ -1483,7 +1495,7 @@
                         const v = s.val();
                         if (v) applyRemoteFirebaseData(v);
                     };
-                    ref.on('value', listener);
+                    ref.on('value', listener, err => reportFirebaseError('Theo dõi', err, false));
                     fbRuntime.unsubscribe = () => ref.off('value', listener);
                 } else {
                     fbRuntime.engine = 'firestore';
@@ -1497,18 +1509,15 @@
                     }
                     fbRuntime.unsubscribe = docRef.onSnapshot((s) => {
                         if (s.exists) applyRemoteFirebaseData(s.data());
-                    }, () => {
-                        updateFirebaseStatusUI('error', 'Lỗi quyền Firestore');
-                    });
+                    }, err => reportFirebaseError('Theo dõi', err, false));
                 }
 
                 updateFirebaseStatusUI('online', `Đã kết nối (${fbRuntime.engine.toUpperCase()})`);
                 if (showFeedback) showToast('Đã kết nối và đồng bộ Firebase thành công!');
                 return true;
             } catch (err) {
-                console.error(err);
-                updateFirebaseStatusUI('error', 'Lỗi kết nối / Rules');
-                if (showFeedback) showToast('Lỗi kết nối Firebase! Hãy kiểm tra lại mã Config và Rules (read/write).', 'error');
+                reportFirebaseError('Kết nối', err, showFeedback);
+                cleanupFirebaseRuntime();
                 return false;
             }
         }
@@ -1532,8 +1541,7 @@
                 updateFirebaseStatusUI('online');
                 if (showFeedback) showToast('Đã đẩy toàn bộ dữ liệu máy này lên Firebase!');
             } catch (e) {
-                updateFirebaseStatusUI('error', 'Lỗi đẩy dữ liệu');
-                if (showFeedback) showToast('Không thể đẩy dữ liệu lên Firebase!', 'error');
+                reportFirebaseError('Ghi', e, showFeedback);
             }
         }
 
@@ -1562,8 +1570,7 @@
                 }
                 updateFirebaseStatusUI('online');
             } catch (e) {
-                updateFirebaseStatusUI('error', 'Lỗi tải dữ liệu');
-                if (showFeedback) showToast('Không thể tải dữ liệu từ Firebase!', 'error');
+                reportFirebaseError('Đọc', e, showFeedback);
             }
         }
 
@@ -3894,7 +3901,6 @@
             document.getElementById('setting-firebase-room').value = appState.firebase?.roomId || 'banh-day-gam-thao';
 
             renderSettingsProducts();
-            updateFirebaseStatusUI(fbRuntime.app ? 'online' : 'idle');
             document.getElementById('settings-modal').classList.remove('hidden');
             lucide.createIcons();
 

@@ -4302,5 +4302,59 @@
             lucide.createIcons();
         });
     </script>
+<script>
+(() => {
+    function setupMealPicker() {
+        const oldInput = document.getElementById('delivery-time');
+        if (!oldInput || oldInput.tagName !== 'INPUT') return;
+
+        const form = oldInput.closest('form');
+        const label = oldInput.parentElement.querySelector('label');
+
+        // Giữ ID cũ để nút Lưu đơn, Firebase và phiếu in vẫn đọc được giá trị.
+        const picker = document.createElement('select');
+        picker.id = oldInput.id;
+        picker.className = oldInput.className;
+        picker.required = true;
+        picker.setAttribute('aria-label', 'Bữa ăn');
+
+        picker.add(new Option('Chọn bữa ăn', ''));
+        picker.add(new Option('Ăn sáng', 'Ăn sáng'));
+        picker.add(new Option('Ăn chiều', 'Ăn chiều'));
+
+        if (label) {
+            label.textContent = 'Bữa ăn';
+            label.htmlFor = picker.id;
+        }
+        oldInput.replaceWith(picker);
+
+        // Form cũ tự điền 07:30 khi mở đơn mới.
+        // Giờ cũ không khớp với bữa nào nên để người lên đơn tự chọn.
+        const originalOpenOrderModal = window.openOrderModal;
+        if (typeof originalOpenOrderModal === 'function') {
+            window.openOrderModal = function (...args) {
+                const result = originalOpenOrderModal.apply(this, args);
+                if (picker.selectedIndex < 0) picker.value = '';
+                return result;
+            };
+        }
+
+        if (form) {
+            form.addEventListener('submit', event => {
+                if (picker.value === 'Ăn sáng' || picker.value === 'Ăn chiều') return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                picker.reportValidity();
+            }, true);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupMealPicker);
+    } else {
+        setupMealPicker();
+    }
+})();
+</script>
 </body>
 </html>

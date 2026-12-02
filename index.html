@@ -50,6 +50,8 @@
         }
     </script>
     <style>
+        #sync-controls[hidden], #sync-gate[hidden] { display:none !important; }
+        #backup-actions[hidden], #backup-prompt[hidden], #backup-confirm[hidden], #backup-download[hidden], #backup-lock-now[hidden] { display: none !important; }
         body {
             background-color: #fefce8;
             color: #1c1917;
@@ -798,7 +800,14 @@
                         <span id="firebase-panel-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Chưa kết nối</span>
                     </div>
 
-                    <div class="bg-leaf-50/70 p-3.5 rounded-2xl border border-leaf-200 space-y-3">
+                    <div id="sync-gate" class="space-y-2">
+                        <label class="block text-xs font-bold" for="sync-pass">Mật khẩu quản trị (dùng chung với Sao lưu)</label>
+                        <input id="sync-pass" type="password" autocomplete="off" class="rounded-xl border p-2" placeholder="Nhập mật khẩu">
+                        <button type="button" onclick="unlockSyncPanel()" class="rounded-xl bg-leaf-700 text-white px-3 py-2">Mở khóa đồng bộ</button>
+                        <p role="status" id="sync-hint" class="text-xs"></p>
+                    </div>
+                    <div id="sync-controls" hidden class="bg-leaf-50/70 p-3.5 rounded-2xl border border-leaf-200 space-y-3">
+                        <button type="button" onclick="lockSyncPanel()" class="rounded-xl border px-3 py-1">Khóa lại</button>
                         <textarea id="setting-firebase-config" rows="5" spellcheck="false" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  storageBucket: &quot;...&quot;,&#10;  messagingSenderId: &quot;...&quot;,&#10;  appId: &quot;...&quot;&#10;};" class="w-full p-3 rounded-xl bg-white border border-stone-300 text-xs font-mono outline-none focus:border-leaf-700"></textarea>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -842,7 +851,15 @@
                         </h4>
                         <p class="text-xs text-stone-500">Tải file sao lưu về máy để dự phòng hoặc chuyển dữ liệu thủ công.</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <p id="backup-message" role="status" class="text-xs font-semibold text-stone-700"></p>
+                    <div id="backup-prompt" class="space-y-2">
+                        <input id="backup-pass" type="password" aria-label="Mật khẩu sao lưu" placeholder="Mật khẩu sao lưu" class="w-full border rounded-xl p-2">
+                        <input id="backup-confirm" type="password" hidden autocomplete="new-password" aria-label="Nhập lại mật khẩu" placeholder="Nhập lại mật khẩu" class="w-full border rounded-xl p-2">
+                        <button type="button" id="backup-submit" onclick="submitBackupPassword()" class="rounded-xl bg-leaf-700 text-white font-bold px-4 py-2">Mở khóa</button>
+                    </div>
+                    <button id="backup-download" type="button" hidden onclick="downloadLockedWebsite()" class="rounded-xl bg-leaf-700 text-white font-bold px-4 py-2">Tải index.html đã đặt mật khẩu</button>
+                    <button id="backup-lock-now" type="button" hidden onclick="lockBackup()" class="rounded-xl border px-4 py-2">Khóa lại</button>
+                    <div id="backup-actions" hidden class="flex flex-wrap items-center gap-2.5">
                         <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs">
                             <i data-lucide="download" class="w-4 h-4"></i>
                             <span>Tải file sao lưu (.json)</span>
@@ -1463,7 +1480,7 @@
             }
         }
 
-        async function initFirebaseConnection(showFeedback = false, password = null) {
+        async function initFirebaseConnection(showFeedback = false) {
             await cleanupFirebaseRuntime();
             const parsedCfg = parseFirebaseConfigInput(appState.firebase?.configRaw);
             if (!parsedCfg) {
@@ -1484,23 +1501,15 @@
                 fbRuntime.app = app;
                 fbRuntime.projectLabel = parsedCfg.projectId || 'Firebase';
 
-                if (appState.firebase.email) {
-                    const auth = app.auth();
-                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-                    if (password) {
-                        await auth.signInWithEmailAndPassword(appState.firebase.email, password);
-                    } else {
-                        const user = await new Promise((resolve, reject) => {
-                            const unsubscribe = auth.onAuthStateChanged(user => {
-                                unsubscribe();
-                                resolve(user);
-                            }, reject);
-                        });
-                        if (user?.email?.toLowerCase() !== appState.firebase.email.toLowerCase()) {
-                            throw new Error('Mở Cài đặt để đăng nhập tài khoản cửa hàng trên máy này.');
-                        }
-                    }
-                }
+                const auth = app.auth();
+                await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                const user = await new Promise((resolve, reject) => {
+                    const unsubscribe = auth.onAuthStateChanged(user => {
+                        unsubscribe();
+                        resolve(user);
+                    }, reject);
+                });
+                if (!user) await auth.signInAnonymously();
                 const modePref = appState.firebase?.mode || 'auto';
                 const useRTDB = modePref === 'rtdb' || (modePref === 'auto' && Boolean(parsedCfg.databaseURL));
                 const roomId = getFirebaseRoomId();
@@ -1551,6 +1560,7 @@
         }
 
         async function pushToFirebase(showFeedback = false) {
+            if (showFeedback && !syncUnlocked) return;
             if (!fbRuntime.app || !fbRuntime.engine) {
                 if (showFeedback) showToast('Chưa kết nối Firebase!', 'warning');
                 return;
@@ -1574,6 +1584,7 @@
         }
 
         async function pullFromFirebase(showFeedback = false) {
+            if (showFeedback && !syncUnlocked) return;
             if (!fbRuntime.app || !fbRuntime.engine) {
                 if (showFeedback) showToast('Chưa kết nối Firebase!', 'warning');
                 return;
@@ -1603,6 +1614,7 @@
         }
 
         async function connectAndSaveFirebase() {
+            if (!syncUnlocked) return;
             const raw = document.getElementById('setting-firebase-config').value.trim();
             const mode = document.getElementById('setting-firebase-mode').value;
             const roomId = document.getElementById('setting-firebase-room').value.trim() || 'banh-day-gam-thao';
@@ -1610,26 +1622,19 @@
                 showToast('Vui lòng dán đoạn mã firebaseConfig trước khi kết nối!', 'warning');
                 return;
             }
-            const email = document.getElementById('firebase-email').value.trim();
-            const passwordField = document.getElementById('firebase-password');
-            const password = passwordField.value;
-            if (!email) {
-                showToast('Nhập email của tài khoản cửa hàng.', 'warning');
-                return;
-            }
-            passwordField.value = '';
-            appState.firebase = { configRaw: raw, mode, roomId, email };
+            appState.firebase = { configRaw: raw, mode, roomId };
             saveAppState(true);
             setConnectionControlsBusy(true);
-            try { await initFirebaseConnection(true, password); }
+            try { await initFirebaseConnection(true); }
             finally { setConnectionControlsBusy(false); }
         }
 
         async function disconnectFirebase() {
+            if (!syncUnlocked) return;
             setConnectionControlsBusy(true);
             try {
                 const config = parseFirebaseConfigInput(appState.firebase.configRaw);
-                if (config && appState.firebase.email) {
+                if (config) {
                     const app = fbRuntime.app || getShopFirebaseApp(config);
                     fbRuntime.app = app;
                     await app.auth().signOut();
@@ -3932,6 +3937,7 @@
         let tempSettingsProducts = [];
 
         function openSettingsModal(scrollToFirebase = false) {
+            lockBackup();
             tempSettingsProducts = JSON.parse(JSON.stringify(appState.products)).map(p => ({
                 ...p,
                 spices: Array.isArray(p.spices) ? p.spices : []
@@ -3948,11 +3954,7 @@
             document.getElementById('setting-bank-account').value = appState.bank?.accountNo || '';
             document.getElementById('setting-bank-owner').value = appState.bank?.accountName || '';
 
-            document.getElementById('firebase-email').value = appState.firebase.email || '';
-            document.getElementById('setting-firebase-config').value = appState.firebase.configRaw || '';
-            document.getElementById('setting-firebase-mode').value = hasFirebaseConfig() ? appState.firebase.mode : 'firestore';
-            document.getElementById('setting-firebase-room').value = appState.firebase?.roomId || 'banh-day-gam-thao';
-
+            lockSyncPanel();
             renderSettingsProducts();
             document.getElementById('settings-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -3965,6 +3967,8 @@
         }
 
         function closeSettingsModal() {
+            lockSyncPanel();
+            lockBackup();
             document.getElementById('settings-modal').classList.add('hidden');
         }
 
@@ -4099,7 +4103,120 @@
             showToast('Đã lưu cài đặt bếp, gia vị & dữ liệu!');
         }
 
+        const publishedBackupLock = {"salt":"e68737f5a97751d641d9d642f0fc0edb","hash":"d5f570789e1b9bb3043426e8d82be4389a820575ba226e03977d45c3e2330a8e"};
+        const backupSetup = !publishedBackupLock && location.protocol === 'file:';
+        const backupSetupKey = 'gamthao-backup-lock-v1';
+        let backupLock = publishedBackupLock;
+        if (backupSetup) {
+            try { backupLock = JSON.parse(localStorage.getItem(backupSetupKey)); } catch (_) {}
+        }
+        let backupUnlocked = false;
+        let backupSession = 0;
+
+        function setBackupLockUI() {
+            const byId = id => document.getElementById(id);
+            const setting = backupSetup && !backupLock;
+            byId('backup-actions').hidden = !backupUnlocked;
+            byId('backup-prompt').hidden = backupUnlocked || (!backupLock && !setting);
+            byId('backup-confirm').hidden = !setting;
+            byId('backup-pass').autocomplete = setting ? 'new-password' : 'current-password';
+            byId('backup-submit').textContent = setting ? 'Đặt mật khẩu' : 'Mở khóa';
+            byId('backup-download').hidden = !(backupSetup && backupUnlocked);
+            byId('backup-lock-now').hidden = !backupUnlocked;
+            byId('backup-message').textContent = backupUnlocked ? 'Đã mở khóa sao lưu.' : setting ?
+                'Đặt mật khẩu cho mục Sao lưu & Khôi phục.' : backupLock ?
+                'Nhập mật khẩu để sử dụng các nút bên dưới.' : 'Chủ cửa hàng cần mở file cài đặt trên máy và xuất index.html đã đặt mật khẩu.';
+        }
+
+        function lockBackup() {
+            backupUnlocked = false;
+            backupSession++;
+            document.getElementById('backup-pass').value = '';
+            document.getElementById('backup-confirm').value = '';
+            document.getElementById('import-json-input').value = '';
+            setBackupLockUI();
+        }
+
+        async function backupVerifier(password, salt) {
+            const bytes = Uint8Array.from(salt.match(/../g), x => parseInt(x, 16));
+            const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:bytes, iterations:600000, hash:'SHA-256'}, key, 256);
+            return Array.from(new Uint8Array(bits), x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function submitBackupPassword() {
+            if (!backupLock && !backupSetup) return;
+            const session = ++backupSession;
+            const field = document.getElementById('backup-pass');
+            const password = field.value;
+            const message = document.getElementById('backup-message');
+            try {
+                if (!backupLock) {
+                    if (password.length < 8) { message.textContent = 'Mật khẩu cần ít nhất 8 ký tự.'; return; }
+                    if (password !== document.getElementById('backup-confirm').value) { message.textContent = 'Hai mật khẩu chưa khớp.'; return; }
+                    const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+                    const hash = await backupVerifier(password, salt);
+                    if (session !== backupSession) return;
+                    backupLock = {salt,hash};
+                    try { localStorage.setItem(backupSetupKey, JSON.stringify(backupLock)); } catch (_) {}
+                } else {
+                    const hash = await backupVerifier(password, backupLock.salt);
+                    if (session !== backupSession) return;
+                    if (hash !== backupLock.hash) { field.value=''; message.textContent = 'Sai mật khẩu sao lưu.'; return; }
+                }
+                backupUnlocked = true;
+                field.value = '';
+                document.getElementById('backup-confirm').value = '';
+                setBackupLockUI();
+            } catch (_) { message.textContent = 'Mở file bằng Chrome/Edge hoặc dùng web qua HTTPS để mở khóa.'; }
+        }
+
+        function downloadLockedWebsite() {
+            if (!backupSetup || !backupUnlocked || !backupLock) return;
+            const encoded = document.getElementById('backup-site-template').textContent.trim();
+            const original = new TextDecoder().decode(Uint8Array.from(atob(encoded), c => c.charCodeAt(0)));
+            const html = original.replace('/* BACKUP_PASSWORD */ null', () => JSON.stringify(backupLock));
+            const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+            const a = document.createElement('a');
+            a.href = url; a.download = 'index.html';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        let syncUnlocked = false;
+        let syncGateVersion = 0;
+        function lockSyncPanel() {
+            syncGateVersion++;
+            syncUnlocked = false;
+            document.getElementById('sync-pass').value = '';
+            document.getElementById('sync-controls').hidden = true;
+            document.getElementById('sync-gate').hidden = false;
+            document.getElementById('setting-firebase-config').value = '';
+            document.getElementById('sync-hint').textContent = backupLock ? '' : 'Đặt mật khẩu trong mục Sao lưu & Khôi phục bên dưới.';
+        }
+        async function unlockSyncPanel() {
+            const version = ++syncGateVersion;
+            const input = document.getElementById('sync-pass');
+            const password = input.value;
+            input.value = '';
+            if (!backupLock) { lockSyncPanel(); return; }
+            const hint = document.getElementById('sync-hint');
+            try {
+                const hash = await backupVerifier(password, backupLock.salt);
+                if (version !== syncGateVersion) return;
+                if (hash !== backupLock.hash) { hint.textContent = 'Sai mật khẩu.'; return; }
+                syncUnlocked = true;
+                document.getElementById('sync-controls').hidden = false;
+                document.getElementById('sync-gate').hidden = true;
+            document.getElementById('setting-firebase-config').value = appState.firebase.configRaw || '';
+            document.getElementById('setting-firebase-mode').value = hasFirebaseConfig() ? appState.firebase.mode : 'firestore';
+            document.getElementById('setting-firebase-room').value = appState.firebase?.roomId || 'banh-day-gam-thao';
+
+            } catch (_) { hint.textContent = 'Mở web qua HTTPS hoặc bằng Chrome/Edge trên máy.'; }
+        }
+
         function exportBackupJSON() {
+            if (!backupUnlocked) return;
             const dataStr = JSON.stringify(appState, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -4114,10 +4231,13 @@
         }
 
         function importBackupJSON(event) {
+            if (!backupUnlocked) return;
+            const session = backupSession;
             const file = event.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => {
+                if (!backupUnlocked || session !== backupSession) return;
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (!parsed.products || !Array.isArray(parsed.orders)) {
@@ -4147,10 +4267,13 @@
         }
 
         function confirmClearAllData() {
+            if (!backupUnlocked) return;
+            const session = backupSession;
             openConfirmModal(
                 'Xóa trắng toàn bộ đơn hàng & khách hàng?',
                 'Danh mục bánh và cài đặt vẫn được giữ nguyên, toàn bộ đơn hàng và danh bạ khách sẽ bị xóa sạch.',
                 () => {
+                    if (!backupUnlocked || session !== backupSession) return;
                     appState.orders = [];
                     appState.clients = [];
                     saveAppState();

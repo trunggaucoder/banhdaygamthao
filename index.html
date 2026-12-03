@@ -155,7 +155,7 @@
             </button>
             <button type="button" onclick="switchMainView('wholesale')" id="nav-btn-wholesale" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200">
                 <i data-lucide="users" class="w-4 h-4"></i>
-                <span>Khách & Công nợ tháng</span>
+                <span>Khách sỉ & Công nợ</span>
             </button>
             <button type="button" onclick="switchMainView('inventory')" id="nav-btn-inventory" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-sticky-50 text-stone-700 hover:bg-leaf-50 border border-stone-200">
                 <i data-lucide="warehouse" class="w-4 h-4"></i>
@@ -383,20 +383,16 @@
                         <span class="p-1.5 rounded-xl bg-leaf-100 text-leaf-700">
                             <i data-lucide="book-user" class="w-5 h-5"></i>
                         </span>
-                        <span>Khách Hàng & Đối Soát Công Nợ Tháng</span>
+                        <span>Đối soát công nợ khách sỉ</span>
                     </h2>
-                    <p class="text-xs text-stone-500 mt-1">Chọn tháng nào chỉ thống kê đơn <strong>Đã giao</strong> và công nợ của riêng tháng đó (không cộng dồn tháng khác).</p>
+                    <p class="text-xs text-stone-500 mt-1">Tìm theo tên khách sỉ và chọn kỳ đối soát theo ngày giao âm lịch.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <select id="client-type-filter" onchange="renderWholesaleView()" class="px-3 py-2 rounded-xl bg-sticky-50 border border-stone-300 text-xs sm:text-sm font-semibold text-stone-800 outline-none focus:border-leaf-700">
-                        <option value="all">Tất cả khách (Sỉ & Lẻ)</option>
-                        <option value="wholesale" selected>🏪 Chỉ khách sỉ</option>
-                        <option value="retail">👤 Chỉ khách lẻ</option>
-                    </select>
+                    <input type="search" id="wholesale-client-search" aria-label="Tên khách sỉ" placeholder="Tìm tên khách sỉ" oninput="renderWholesaleView()" class="px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm">
                     <div class="flex items-center gap-1.5 bg-sticky-50 px-3 py-1.5 rounded-xl border border-stone-300">
-                        <span class="text-xs font-semibold text-stone-600">Tháng đối soát:</span>
-                        <input type="month" id="wholesale-month-picker" onchange="renderWholesaleView()" class="bg-transparent text-xs sm:text-sm font-bold text-leaf-900 outline-none">
+                        <span class="text-xs font-semibold text-stone-600">Kỳ đối soát âm lịch</span>
+                        <select id="wholesale-month-picker" aria-label="Kỳ đối soát âm lịch" onchange="renderWholesaleView()" class="bg-transparent text-xs sm:text-sm font-bold text-leaf-900 outline-none"><option value="all">Tất cả thời gian</option></select>
                     </div>
                     <button type="button" onclick="openWholesaleModal()" class="px-3.5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5">
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -411,7 +407,7 @@
                     <div id="ws-kpi-clients" class="text-2xl font-extrabold text-stone-900 mt-1.5">0</div>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs">
-                    <span class="text-xs font-semibold text-stone-500 uppercase">Bánh đã giao tháng này</span>
+                    <span class="text-xs font-semibold text-stone-500 uppercase">Bánh đã giao</span>
                     <div id="ws-kpi-cakes" class="text-2xl font-extrabold text-leaf-800 mt-1.5">0 phần</div>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs">
@@ -419,7 +415,7 @@
                     <div id="ws-kpi-revenue" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1.5">0đ</div>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs">
-                    <span class="text-xs font-semibold text-stone-500 uppercase">Nợ tháng này cần thu</span>
+                    <span class="text-xs font-semibold text-stone-500 uppercase">Còn nợ cần thu</span>
                     <div id="ws-kpi-debt" class="text-xl sm:text-2xl font-extrabold text-gac-600 mt-1.5">0đ</div>
                 </div>
             </section>
@@ -563,8 +559,8 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Giờ giao / lấy</label>
-                            <input type="time" id="delivery-time" value="07:00" class="w-full px-3 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 focus:bg-white focus:border-leaf-700 outline-none text-sm font-medium">
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">Bữa ăn</label>
+                            <select id="order-meal" required class="w-full px-3 py-2.5 rounded-xl bg-sticky-50/50 border border-stone-300 focus:bg-white focus:border-leaf-700 outline-none text-sm font-medium"><option value="">Chọn bữa ăn</option><option value="Ăn sáng">Ăn sáng</option><option value="Ăn chiều">Ăn chiều</option></select>
                         </div>
                     </div>
 
@@ -904,10 +900,7 @@
                 <input type="hidden" id="edit-client-id">
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 mb-1">Phân loại khách hàng</label>
-                    <select id="client-form-type" class="w-full px-3.5 py-2.5 rounded-xl bg-sticky-50 border border-stone-300 text-sm font-bold text-stone-800 outline-none focus:border-leaf-700">
-                        <option value="wholesale">🏪 Khách Sỉ (Đại lý / Cửa hàng / Đặt tiệc)</option>
-                        <option value="retail">👤 Khách Lẻ</option>
-                    </select>
+                    <span class="text-sm font-semibold">Khách sỉ</span>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 mb-1">Tên khách hàng / Quán <span class="text-gac-500">*</span></label>
@@ -2398,7 +2391,7 @@
                 lines.push(`🚚 CHI TIẾT CÁC ĐƠN:`);
                 targetOrders.forEach((o, idx) => {
                     const itemsDesc = (o.items || []).map(i => `${i.qty} ${i.name}`).join(', ');
-                    lines.push(`${idx + 1}. [${o.deliveryTime || '--:--'}] ${o.customerName}: ${itemsDesc}${o.note ? ` (Ghi chú: ${o.note})` : ''}`);
+                    lines.push(`${idx + 1}. [${orderMeal(o) || 'Chưa chọn bữa'}] ${o.customerName}: ${itemsDesc}${o.note ? ` (Ghi chú: ${o.note})` : ''}`);
                 });
             }
 
@@ -2490,7 +2483,7 @@
                                         </a>
                                         <span class="flex items-center gap-1 font-medium text-stone-700">
                                             <i data-lucide="moon" class="w-3 h-3 text-amber-600"></i>
-                                            <span>${order.deliveryTime || '--:--'} • <strong class="text-leaf-800">${formatLunarShort(order.deliveryDate)}</strong> (${formatDateVN(order.deliveryDate)})</span>
+                                            <span>${orderMeal(order) || 'Chưa chọn bữa'} • <strong class="text-leaf-800">${formatLunarShort(order.deliveryDate)}</strong> (${formatDateVN(order.deliveryDate)})</span>
                                         </span>
                                     </div>
                                 </div>
@@ -2636,7 +2629,7 @@
                 document.getElementById('cust-phone').value = order.customerPhone;
                 document.getElementById('delivery-method').value = order.deliveryMethod || 'delivery';
                 document.getElementById('delivery-date').value = order.deliveryDate;
-                document.getElementById('delivery-time').value = order.deliveryTime || '07:00';
+                document.getElementById('order-meal').value = orderMeal(order);
                 document.getElementById('cust-address').value = order.customerAddress || '';
                 document.getElementById('order-note').value = order.note || '';
                 document.getElementById('order-paid-amount').value = order.paidAmount || 0;
@@ -2651,7 +2644,7 @@
             } else {
                 titleEl.textContent = 'Lên Đơn Hàng Mới';
                 document.getElementById('delivery-date').value = currentDateScope === 'tomorrow' ? getLocalDateString(1) : getLocalDateString(0);
-                document.getElementById('delivery-time').value = '07:30';
+                document.getElementById('order-meal').value = '';
                 document.getElementById('order-paid-amount').value = 0;
                 const pendingRadio = document.querySelector('input[name="order-status"][value="pending"]');
                 if (pendingRadio) pendingRadio.checked = true;
@@ -3030,6 +3023,13 @@
             recalculateOrderModalTotals();
         }
 
+        function orderMeal(order) {
+            const meal = order.meal || order.deliveryTime;
+            if (meal === 'morning' || meal === 'Ăn sáng') return 'Ăn sáng';
+            if (meal === 'afternoon' || meal === 'Ăn chiều') return 'Ăn chiều';
+            return '';
+        }
+
         function saveOrder(event) {
             event.preventDefault();
             const custType = document.getElementById('order-customer-type').value;
@@ -3038,7 +3038,8 @@
             const custAddress = document.getElementById('cust-address').value.trim();
             const deliveryMethod = document.getElementById('delivery-method').value;
             const deliveryDate = document.getElementById('delivery-date').value || getLocalDateString(0);
-            const deliveryTime = document.getElementById('delivery-time').value;
+            const deliveryTime = document.getElementById('order-meal').value;
+            if (!['Ăn sáng', 'Ăn chiều'].includes(deliveryTime)) return;
             const note = document.getElementById('order-note').value.trim();
             const paidAmount = Math.max(0, Number(document.getElementById('order-paid-amount').value) || 0);
             const status = document.querySelector('input[name="order-status"]:checked')?.value || 'pending';
@@ -3068,27 +3069,22 @@
                 return;
             }
 
-            let clientId = document.getElementById('selected-client-id').value;
-            let existingClient = appState.clients.find(c =>
-                c.id === clientId || (c.phone || '').replace(/\s+/g, '') === custPhone.replace(/\s+/g, '')
-            );
-
-            if (existingClient) {
-                existingClient.name = custName;
-                existingClient.phone = custPhone;
-                if (custAddress) existingClient.address = custAddress;
-                existingClient.type = custType;
-                clientId = existingClient.id;
-            } else {
-                clientId = 'cli_' + Date.now();
-                appState.clients.push({
-                    id: clientId,
-                    name: custName,
-                    phone: custPhone,
-                    address: custAddress,
-                    type: custType,
-                    note: ''
-                });
+            let clientId = '';
+            if (custType === 'wholesale') {
+                const selectedId = document.getElementById('selected-client-id').value;
+                const phone = custPhone.replace(/\s+/g, '');
+                const existingClient = appState.clients.find(c => c.type === 'wholesale' &&
+                    (c.id === selectedId || (phone && (c.phone || '').replace(/\s+/g, '') === phone)));
+                if (existingClient) {
+                    existingClient.name = custName;
+                    existingClient.phone = custPhone;
+                    if (custAddress) existingClient.address = custAddress;
+                    clientId = existingClient.id;
+                } else {
+                    clientId = 'cli_' + Date.now();
+                    appState.clients.push({id:clientId, name:custName, phone:custPhone,
+                        address:custAddress, type:'wholesale', note:''});
+                }
             }
 
             if (editId) {
@@ -3108,6 +3104,7 @@
                         deliveryMethod,
                         deliveryDate,
                         deliveryTime,
+                        meal: deliveryTime,
                         note,
                         items,
                         totalAmount,
@@ -3128,6 +3125,7 @@
                     deliveryMethod,
                     deliveryDate,
                     deliveryTime,
+                    meal: deliveryTime,
                     note,
                     items,
                     totalAmount,
@@ -3152,19 +3150,50 @@
         // =========================================================================
         // 9. QUẢN LÝ KHÁCH HÀNG & ĐỐI SOÁT CÔNG NỢ ĐÚNG THEO THÁNG
         // =========================================================================
+        function debtLunarPeriod(date) {
+            const lunar = getLunarFromDateStr(date);
+            return lunar ? [lunar.year, String(lunar.month).padStart(2, '0'), lunar.leap].join('-') : '';
+        }
+
+        function formatDebtPeriod(period) {
+            if (period === 'all') return 'Tất cả thời gian';
+            const [year, month, leap] = period.split('-');
+            return 'Tháng ' + month + (leap === '1' ? ' nhuận' : '') + '/' + year + ' âm lịch';
+        }
+
+        function updateDebtPeriods() {
+            const picker = document.getElementById('wholesale-month-picker');
+            const selected = picker.value || 'all';
+            const periods = new Set([debtLunarPeriod(getLocalDateString())]);
+            for (const order of appState.orders) {
+                if (order.status === 'delivered' && order.customerType !== 'retail') {
+                    const period = debtLunarPeriod(order.deliveryDate);
+                    if (period) periods.add(period);
+                }
+            }
+            if (selected !== 'all') periods.add(selected);
+            picker.replaceChildren(new Option('Tất cả thời gian', 'all'),
+                ...[...periods].filter(Boolean).sort().reverse().map(period => new Option(formatDebtPeriod(period), period)));
+            picker.value = selected;
+            return selected;
+        }
+
         function getClientMonthDeliveredOrders(client, monthVal) {
-            return appState.orders.filter(o => {
-                const matchClient = o.clientId === client.id || (o.customerPhone && o.customerPhone === client.phone);
-                if (!matchClient || o.status !== 'delivered') return false;
-                return Boolean(o.deliveryDate && o.deliveryDate.startsWith(monthVal));
-            }).sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate));
+            const phone = (client.phone || '').replace(/\s+/g, '');
+            return appState.orders.filter(order => {
+                if (client.type !== 'wholesale' || order.status !== 'delivered' || order.customerType === 'retail') return false;
+                const matches = order.clientId === client.id ||
+                    (!appState.clients.some(c => c.id === order.clientId) && phone &&
+                        (order.customerPhone || '').replace(/\s+/g, '') === phone);
+                return matches && (monthVal === 'all' || debtLunarPeriod(order.deliveryDate) === monthVal);
+            }).sort((a, b) => (a.deliveryDate || '').localeCompare(b.deliveryDate || ''));
         }
 
         function renderWholesaleView() {
-            const typeFilter = document.getElementById('client-type-filter').value;
-            const monthVal = document.getElementById('wholesale-month-picker').value || getCurrentMonthString();
-
-            const filteredClients = appState.clients.filter(c => typeFilter === 'all' || c.type === typeFilter);
+            const monthVal = updateDebtPeriods();
+            const query = removeVietnameseTones(document.getElementById('wholesale-client-search').value).toLowerCase().trim();
+            const filteredClients = appState.clients.filter(client => client.type === 'wholesale' &&
+                removeVietnameseTones(client.name || '').toLowerCase().includes(query));
 
             let totalCakesAll = 0, totalRevenueAll = 0, totalDebtAll = 0;
 
@@ -3212,7 +3241,7 @@
 
                         <div class="grid grid-cols-3 gap-2 bg-sticky-50 p-2.5 rounded-xl border border-stone-200/80 text-center">
                             <div>
-                                <div class="text-[10px] font-semibold text-stone-500 uppercase">Đã giao (${formatMonthVN(monthVal)})</div>
+                                <div class="text-[10px] font-semibold text-stone-500 uppercase">Đã giao (${formatDebtPeriod(monthVal)})</div>
                                 <div class="text-xs sm:text-sm font-extrabold text-stone-900 mt-0.5">${clientOrders.length} đơn (${cakes})</div>
                             </div>
                             <div>
@@ -3220,7 +3249,7 @@
                                 <div class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5">${formatCurrency(revenue)}</div>
                             </div>
                             <div>
-                                <div class="text-[10px] font-semibold text-stone-500 uppercase">Còn nợ tháng</div>
+                                <div class="text-[10px] font-semibold text-stone-500 uppercase">Còn nợ</div>
                                 <div class="text-xs sm:text-sm font-extrabold ${debt > 0 ? 'text-gac-600' : 'text-leaf-700'} mt-0.5">${formatCurrency(debt)}</div>
                             </div>
                         </div>
@@ -3228,7 +3257,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <button type="button" onclick="openClientDebtModal('${client.id}')" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold flex items-center gap-1">
                                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                                <span>Đối soát tháng (${clientOrders.length})</span>
+                                <span>Đối soát (${clientOrders.length})</span>
                             </button>
 
                             ${debt > 0 ? `
@@ -3237,7 +3266,7 @@
                                     <span>QR Thu Nợ (${formatCurrency(debt)})</span>
                                 </button>
                             ` : `
-                                <span class="text-xs font-bold text-leaf-700">✓ Đã tất toán ${formatMonthVN(monthVal)}</span>
+                                <span class="text-xs font-bold text-leaf-700">✓ Đã tất toán ${formatDebtPeriod(monthVal)}</span>
                             `}
                         </div>
                     </div>
@@ -3253,8 +3282,8 @@
             if (filteredClients.length === 0) {
                 gridEl.innerHTML = `
                     <div class="col-span-full bg-white rounded-2xl border border-dashed border-stone-300 p-8 text-center">
-                        <p class="font-bold text-stone-700 text-sm">Chưa có khách hàng nào trong nhóm này</p>
-                        <p class="text-xs text-stone-500 mt-1">Bấm "Thêm khách" hoặc lên đơn mới để tự động lưu khách vào danh bạ.</p>
+                        <p class="font-bold text-stone-700 text-sm">Không tìm thấy khách sỉ</p>
+                        <p class="text-xs text-stone-500 mt-1">Đổi tên tìm kiếm hoặc thêm khách sỉ mới.</p>
                     </div>
                 `;
             } else {
@@ -3270,14 +3299,12 @@
                 const client = appState.clients.find(c => c.id === clientId);
                 if (!client) return;
                 document.getElementById('wholesale-modal-title').textContent = 'Sửa Thông Tin Khách Hàng';
-                document.getElementById('client-form-type').value = client.type || 'wholesale';
                 document.getElementById('client-form-name').value = client.name;
                 document.getElementById('client-form-phone').value = client.phone;
                 document.getElementById('client-form-address').value = client.address || '';
                 document.getElementById('client-form-note').value = client.note || '';
             } else {
                 document.getElementById('wholesale-modal-title').textContent = 'Thêm Khách Hàng Mới';
-                document.getElementById('client-form-type').value = 'wholesale';
                 document.getElementById('client-form-name').value = '';
                 document.getElementById('client-form-phone').value = '';
                 document.getElementById('client-form-address').value = '';
@@ -3294,7 +3321,7 @@
         function saveWholesaleClient(event) {
             event.preventDefault();
             const id = document.getElementById('edit-client-id').value;
-            const type = document.getElementById('client-form-type').value;
+            const type = 'wholesale';
             const name = document.getElementById('client-form-name').value.trim();
             const phone = document.getElementById('client-form-phone').value.trim();
             const address = document.getElementById('client-form-address').value.trim();
@@ -3330,17 +3357,17 @@
         function openClientDebtModal(clientId) {
             const client = appState.clients.find(c => c.id === clientId);
             if (!client) return;
-            const monthVal = document.getElementById('wholesale-month-picker').value || getCurrentMonthString();
+            const monthVal = document.getElementById('wholesale-month-picker').value || 'all';
             const clientOrders = getClientMonthDeliveredOrders(client, monthVal);
 
             document.getElementById('debt-modal-title').textContent = `Đối soát công nợ: ${client.name}`;
-            document.getElementById('debt-modal-subtitle').textContent = `${formatMonthVN(monthVal)} • Chỉ tính đơn ĐÃ GIAO trong tháng này`;
+            document.getElementById('debt-modal-subtitle').textContent = `${formatDebtPeriod(monthVal)} • Chỉ tính đơn đã giao`;
 
             let totalRev = 0, totalPaid = 0;
             const bodyEl = document.getElementById('debt-modal-body');
 
             if (clientOrders.length === 0) {
-                bodyEl.innerHTML = `<div class="text-center py-8 text-xs text-stone-500">Không có đơn hàng Đã giao nào trong ${formatMonthVN(monthVal)}.</div>`;
+                bodyEl.innerHTML = `<div class="text-center py-8 text-xs text-stone-500">Không có đơn hàng Đã giao nào trong ${formatDebtPeriod(monthVal)}.</div>`;
             } else {
                 bodyEl.innerHTML = clientOrders.map(o => {
                     const tot = Number(o.totalAmount) || 0;
@@ -3369,7 +3396,7 @@
             const totalDebt = Math.max(0, totalRev - totalPaid);
             document.getElementById('debt-modal-footer').innerHTML = `
                 <div class="text-xs">
-                    <span class="text-stone-500">Tổng nợ ${formatMonthVN(monthVal)}:</span>
+                    <span class="text-stone-500">Tổng nợ ${formatDebtPeriod(monthVal)}:</span>
                     <strong class="text-base font-extrabold text-gac-600 ml-1">${formatCurrency(totalDebt)}</strong>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -3383,7 +3410,7 @@
                             <span>QR thu nợ</span>
                         </button>
                         <button type="button" onclick="settleClientPeriodDebt('${client.id}')" class="px-3.5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white text-xs font-bold">
-                            Tất toán tháng này
+                            Tất toán kỳ này
                         </button>
                     ` : ''}
                     <button type="button" onclick="closeClientDebtModal()" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-semibold">Đóng</button>
@@ -3401,12 +3428,12 @@
         function copyClientDebtStatement(clientId) {
             const client = appState.clients.find(c => c.id === clientId);
             if (!client) return;
-            const monthVal = document.getElementById('wholesale-month-picker').value || getCurrentMonthString();
+            const monthVal = document.getElementById('wholesale-month-picker').value || 'all';
             const orders = getClientMonthDeliveredOrders(client, monthVal);
 
             let totalRev = 0, totalPaid = 0;
             const lines = [
-                `📋 ĐỐI SOÁT CÔNG NỢ ${formatMonthVN(monthVal).toUpperCase()}`,
+                `📋 ĐỐI SOÁT CÔNG NỢ ${formatDebtPeriod(monthVal).toUpperCase()}`,
                 `Khách hàng: ${client.name} (${client.phone})`,
                 `--------------------------------`
             ];
@@ -3426,21 +3453,29 @@
             if (appState.bank?.accountNo) {
                 lines.push(`STK: ${appState.bank.bankId} - ${appState.bank.accountNo} (${appState.bank.accountName || ''})`);
             }
-            copyTextToClipboard(lines.join('\n'), 'Đã sao chép bảng đối soát công nợ tháng!');
+            copyTextToClipboard(lines.join('\n'), 'Đã sao chép bảng đối soát công nợ!');
         }
 
-        function settleClientPeriodDebt(clientId) {
+        function settleClientPeriodDebt(clientId, monthVal = document.getElementById('wholesale-month-picker').value || 'all') {
             const client = appState.clients.find(c => c.id === clientId);
             if (!client) return;
-            const monthVal = document.getElementById('wholesale-month-picker').value || getCurrentMonthString();
             const orders = getClientMonthDeliveredOrders(client, monthVal);
-            orders.forEach(o => { o.paidAmount = Number(o.totalAmount) || 0; });
-
-            saveAppState();
-            closeClientDebtModal();
-            renderWholesaleView();
-            refreshAllOrderDashboard();
-            showToast(`Đã tất toán công nợ ${formatMonthVN(monthVal)} cho ${client.name}!`);
+            const unpaid = orders.filter(order => Number(order.paidAmount || 0) < Number(order.totalAmount || 0));
+            if (!unpaid.length) return;
+            openConfirmModal('Xác nhận tất toán công nợ',
+                client.name + ' · ' + formatDebtPeriod(monthVal) + ' · ' + unpaid.length + ' đơn còn nợ',
+                () => {
+                    const ids = new Set(unpaid.map(order => order.id));
+                    getClientMonthDeliveredOrders(client, monthVal).filter(order => ids.has(order.id)).forEach(order => {
+                        order.paidAmount = Number(order.totalAmount) || 0;
+                    });
+                    saveAppState();
+                    closeClientDebtModal();
+                    renderWholesaleView();
+                    refreshAllOrderDashboard();
+                    showToast('Đã tất toán công nợ cho ' + client.name + '!');
+                }
+            );
         }
 
         // =========================================================================
@@ -3768,12 +3803,12 @@
         function openVietQRForClientDebt(clientId, debtAmount) {
             const client = appState.clients.find(c => c.id === clientId);
             if (!client) return;
-            const monthVal = document.getElementById('wholesale-month-picker').value || getCurrentMonthString();
+            const monthVal = document.getElementById('wholesale-month-picker').value || 'all';
             showVietQRModal({
-                subtitle: `Chốt công nợ ${formatMonthVN(monthVal)} • ${client.name}`,
+                subtitle: `Chốt công nợ ${formatDebtPeriod(monthVal)} • ${client.name}`,
                 amount: debtAmount,
                 addInfo: `Tat toan banh day ${client.name} ${monthVal}`,
-                onConfirmPaid: () => settleClientPeriodDebt(client.id)
+                onConfirmPaid: () => settleClientPeriodDebt(client.id, monthVal)
             });
         }
 
@@ -3898,7 +3933,7 @@
                     <div style="margin-bottom: 10px; font-size: 12px;">
                         <div><strong>Khách hàng:</strong> ${order.customerName}</div>
                         <div><strong>Điện thoại:</strong> ${order.customerPhone}</div>
-                        <div><strong>Thời gian giao:</strong> ${order.deliveryTime || '--:--'} - ${formatLunarShort(order.deliveryDate)} (${formatDateVN(order.deliveryDate)})</div>
+                        <div><strong>Bữa ăn:</strong> ${orderMeal(order) || 'Chưa chọn bữa'} - ${formatLunarShort(order.deliveryDate)} (${formatDateVN(order.deliveryDate)})</div>
                         <div><strong>Địa chỉ:</strong> ${order.deliveryMethod === 'pickup' ? 'Khách qua bếp tự lấy' : (order.customerAddress || '---')}</div>
                         ${order.note ? `<div style="margin-top: 4px; padding: 4px 6px; border: 1px solid #999;"><strong>Ghi chú:</strong> ${order.note}</div>` : ''}
                     </div>
@@ -4290,7 +4325,6 @@
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('custom-scope-date').value = getLocalDateString(0);
-            document.getElementById('wholesale-month-picker').value = getCurrentMonthString();
             document.getElementById('finance-month-picker').value = getCurrentMonthString();
             applyMobilePreferences();
             setDateScope('today');
@@ -4302,59 +4336,5 @@
             lucide.createIcons();
         });
     </script>
-<script>
-(() => {
-    function setupMealPicker() {
-        const oldInput = document.getElementById('delivery-time');
-        if (!oldInput || oldInput.tagName !== 'INPUT') return;
-
-        const form = oldInput.closest('form');
-        const label = oldInput.parentElement.querySelector('label');
-
-        // Giữ ID cũ để nút Lưu đơn, Firebase và phiếu in vẫn đọc được giá trị.
-        const picker = document.createElement('select');
-        picker.id = oldInput.id;
-        picker.className = oldInput.className;
-        picker.required = true;
-        picker.setAttribute('aria-label', 'Bữa ăn');
-
-        picker.add(new Option('Chọn bữa ăn', ''));
-        picker.add(new Option('Ăn sáng', 'Ăn sáng'));
-        picker.add(new Option('Ăn chiều', 'Ăn chiều'));
-
-        if (label) {
-            label.textContent = 'Bữa ăn';
-            label.htmlFor = picker.id;
-        }
-        oldInput.replaceWith(picker);
-
-        // Form cũ tự điền 07:30 khi mở đơn mới.
-        // Giờ cũ không khớp với bữa nào nên để người lên đơn tự chọn.
-        const originalOpenOrderModal = window.openOrderModal;
-        if (typeof originalOpenOrderModal === 'function') {
-            window.openOrderModal = function (...args) {
-                const result = originalOpenOrderModal.apply(this, args);
-                if (picker.selectedIndex < 0) picker.value = '';
-                return result;
-            };
-        }
-
-        if (form) {
-            form.addEventListener('submit', event => {
-                if (picker.value === 'Ăn sáng' || picker.value === 'Ăn chiều') return;
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                picker.reportValidity();
-            }, true);
-        }
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupMealPicker);
-    } else {
-        setupMealPicker();
-    }
-})();
-</script>
 </body>
 </html>

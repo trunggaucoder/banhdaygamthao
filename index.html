@@ -400,6 +400,7 @@
                     <input type="search" id="wholesale-client-search" aria-label="Tên khách" placeholder="Tìm tên khách" oninput="renderWholesaleView()" class="px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm">
                     <div class="flex items-center gap-1.5 bg-sticky-50 px-3 py-1.5 rounded-xl border border-stone-300">
                         <span class="text-xs font-semibold text-stone-600">Kỳ đối soát âm lịch</span>
+                        <select id="wholesale-year-picker" aria-label="Năm âm lịch" onchange="renderWholesaleView()" class="bg-transparent text-xs sm:text-sm font-bold text-leaf-900 outline-none"></select>
                         <select id="wholesale-month-picker" aria-label="Kỳ đối soát âm lịch" onchange="renderWholesaleView()" class="bg-transparent text-xs sm:text-sm font-bold text-leaf-900 outline-none"><option value="all">Tất cả thời gian</option></select>
                     </div>
                     <button type="button" onclick="openWholesaleModal()" class="px-3.5 py-2 rounded-xl bg-leaf-700 hover:bg-leaf-800 text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5">
@@ -3171,20 +3172,47 @@
         }
 
         function updateDebtPeriods() {
-            const picker = document.getElementById('wholesale-month-picker');
-            const selected = picker.value || 'all';
-            const periods = new Set([debtLunarPeriod(getLocalDateString())]);
+            const yearPicker = document.getElementById('wholesale-year-picker');
+            const monthPicker = document.getElementById('wholesale-month-picker');
+            const currentYear = getLunarFromDateStr(getLocalDateString()).year;
+            const year = Number(yearPicker.value) || currentYear;
+            const selected = monthPicker.value || 'all';
+
+            let firstYear = currentYear - 1;
+            let lastYear = currentYear + 1;
             for (const order of appState.orders) {
-                if (isRetailDebt(order) || (order.status === 'delivered' && debtCustomerType(order) === 'wholesale')) {
-                    const period = debtLunarPeriod(order.deliveryDate);
-                    if (period) periods.add(period);
-                }
+                const orderYear = getLunarFromDateStr(order.deliveryDate)?.year;
+                if (!orderYear) continue;
+                firstYear = Math.min(firstYear, orderYear);
+                lastYear = Math.max(lastYear, orderYear);
             }
-            if (selected !== 'all') periods.add(selected);
-            picker.replaceChildren(new Option('Tất cả thời gian', 'all'),
-                ...[...periods].filter(Boolean).sort().reverse().map(period => new Option(formatDebtPeriod(period), period)));
-            picker.value = selected;
-            return selected;
+            firstYear = Math.min(firstYear, year);
+            lastYear = Math.max(lastYear, year);
+
+            const years = [];
+            for (let optionYear = lastYear; optionYear >= firstYear; optionYear--) {
+                years.push(new Option('Năm ' + optionYear, String(optionYear)));
+            }
+            yearPicker.replaceChildren(...years);
+            yearPicker.value = String(year);
+
+            const months = [new Option('Tất cả thời gian', 'all')];
+            const leapMonth = getLunarLeapMonthInYear(year);
+            for (let month = 1; month <= 12; month++) {
+                const label = 'Tháng ' + month;
+                const key = year + '-' + String(month).padStart(2, '0');
+                months.push(new Option(label, key + '-0'));
+                if (month === leapMonth) months.push(new Option(label + ' nhuận', key + '-1'));
+            }
+
+            let period = selected;
+            if (selected !== 'all') {
+                const [, month, leap] = selected.split('-');
+                period = [year, month, leap === '1' && Number(month) === leapMonth ? '1' : '0'].join('-');
+            }
+            monthPicker.replaceChildren(...months);
+            monthPicker.value = period;
+            return period;
         }
 
         function debtCustomerType(order) {

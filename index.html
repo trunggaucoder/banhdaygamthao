@@ -136,9 +136,6 @@
                     <i data-lucide="settings" class="w-4 h-4"></i>
                     <span class="hidden md:inline">Cài đặt & Dữ liệu</span>
                 </button>
-                <button type="button" onclick="showRetailDebts()" class="px-2.5 py-2 rounded-xl bg-leaf-700 border border-leaf-600 text-white text-xs font-bold">
-                    Nợ khách lẻ
-                </button>
                 <button type="button" onclick="openOrderModal()" class="px-3.5 py-2.5 sm:px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-stone-950 font-bold text-sm shadow-md transition flex items-center gap-1.5">
                     <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
                     <span>Lên đơn mới</span>
@@ -3265,13 +3262,6 @@
                         (order.customerPhone || '').replace(/\s+/g, '') === phone);
                 return matches && (monthVal === 'all' || debtLunarPeriod(order.deliveryDate) === monthVal);
             }).sort((a, b) => (a.deliveryDate || '').localeCompare(b.deliveryDate || ''));
-        }
-
-        function showRetailDebts() {
-            document.getElementById('debt-client-filter').value = 'retail';
-            document.getElementById('wholesale-month-picker').value = 'all';
-            document.getElementById('wholesale-client-search').value = '';
-            switchMainView('wholesale');
         }
 
         function renderWholesaleView() {
